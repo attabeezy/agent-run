@@ -1,4 +1,4 @@
-# agent-run-doctor
+# agent-run
 
 Point it at your agent's runs. It tells you what is going wrong, what to change, and whether the change worked.
 

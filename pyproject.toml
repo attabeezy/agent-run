@@ -1,5 +1,5 @@
 [project]
-name = "agent-run-doctor"
+name = "agent-run"
 version = "0.1.0"
 description = "Point it at your agent's runs. It tells you what is going wrong, what to change, and whether the change worked."
 readme = "README.md"

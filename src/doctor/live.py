@@ -23,7 +23,7 @@ from typing import Any
 from doctor.record import record_stream, run_start_fields, write_grade
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-PROJECT = "agent-run-doctor"
+PROJECT = "agent-run"
 LEDGER_CAP_USD = 9.0
 LEDGER_HEADER = [
     "timestamp",

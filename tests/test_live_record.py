@@ -73,7 +73,7 @@ def test_live_refuses_over_cap(tmp_path, monkeypatch):
     ledger.write_text(
         "timestamp,project,script,provider,model,calls,input_tokens,output_tokens,"
         "cache_read_tokens,cache_write_tokens,cost_usd,cost_source,note\n"
-        "t,agent-run-doctor,x,anthropic,m,1,0,0,0,0,8.990000,result_message,prior\n"
+        "t,agent-run,x,anthropic,m,1,0,0,0,0,8.990000,result_message,prior\n"
     )
     rc = record_command(
         "repo_qa", TASKS, live=True, repo=str(tmp_path), ledger=ledger, query_fn=fake_query
