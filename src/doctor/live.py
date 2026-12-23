@@ -65,7 +65,7 @@ def ledger_total(path: Path, provider: str = "anthropic") -> float:
 def append_ledger(path: Path, row: dict[str, Any]) -> None:
     new = not path.exists() or path.stat().st_size == 0
     with path.open("a", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=LEDGER_HEADER)
+        w = csv.DictWriter(fh, fieldnames=LEDGER_HEADER, lineterminator="\n")
         if new:
             w.writeheader()
         w.writerow({k: row.get(k, "") for k in LEDGER_HEADER})

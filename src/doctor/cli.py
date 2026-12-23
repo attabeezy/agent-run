@@ -80,6 +80,18 @@ def cmd_estimate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_results(args: argparse.Namespace) -> int:
+    from doctor.results import write_study
+
+    payload = write_study(args.run_dir, args.study, args.name, held_out=args.held_out)
+    s = payload["summary"]
+    print(
+        f"{payload['study']}/{payload['name']}: {s['pass']} passed, "
+        f"${s['cost_total_usd']:.6f} total, turns median {s['turns_median']}"
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="doctor", description=DESCRIPTION)
     sub = parser.add_subparsers(dest="command")
@@ -104,6 +116,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", help="Output directory (default: runs/<timestamp>).")
     p.add_argument("--live", action="store_true", help="Make real API calls (costs money).")
     p.set_defaults(func=cmd_record)
+
+    p = sub.add_parser("results", help="Write a results/ study file from recorded traces.")
+    p.add_argument("run_dir")
+    p.add_argument("--study", required=True)
+    p.add_argument("--name", required=True)
+    p.add_argument("--held-out", action="store_true")
+    p.set_defaults(func=cmd_results)
 
     p = sub.add_parser("estimate", help="Offline per-run cost estimate from prompt and tools.")
     p.add_argument("--agent", default="repo_qa", choices=["repo_qa"])
