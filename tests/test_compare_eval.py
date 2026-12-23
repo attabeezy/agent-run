@@ -134,3 +134,64 @@ def test_eval_budget_override_fits_fault_study(capsys, tmp_path):
     )
     assert rc == 0
     assert "runs=351 worst case $3.51" in capsys.readouterr().out
+
+
+def test_guard_hard_stop_and_abort(tmp_path, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-not-a-key")
+    common = dict(
+        study="g",
+        live=True,
+        repo=str(tmp_path),
+        reps=1,
+        limit=4,
+        query_fn=fake_query,
+        env_file=tmp_path / "none.env",
+        runs_root=tmp_path / "runs",
+        results_root=tmp_path / "results",
+    )
+    # each fake run costs $0.000731; abort after 2 runs if mean > $0.0005
+    rc = eval_command(
+        "repo_qa",
+        TASKS,
+        ["F3_unhelpful_errors"],
+        ledger=tmp_path / "a.csv",
+        abort_after_runs=2,
+        abort_mean_usd=0.0005,
+        **common,
+    )
+    assert rc == 3
+    assert len(list((tmp_path / "runs" / "g" / "F3_unhelpful_errors").glob("*.jsonl"))) == 2
+    # hard stop: a run starts only if spent + its 0.05 budget <= 0.0512 -> 2 runs (0.000731 each)
+    rc = eval_command(
+        "repo_qa", TASKS, ["baseline"], ledger=tmp_path / "b.csv", stop_total_usd=0.0512, **common
+    )
+    assert rc == 3
+    rows = (tmp_path / "b.csv").read_text().splitlines()
+    assert rows[1].split(",")[5] == "2"  # calls column: ledger row written for 2 runs
+
+
+def test_budget_override_reaches_live_options(tmp_path, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-not-a-key")
+    seen = []
+
+    def q(*, prompt, options):
+        seen.append(options.max_budget_usd)
+        return sdk_stream.stream()
+
+    rc = eval_command(
+        "repo_qa",
+        TASKS,
+        ["F2_unpaginated_results"],
+        study="o",
+        live=True,
+        repo=str(tmp_path),
+        reps=1,
+        limit=2,
+        ledger=tmp_path / "l.csv",
+        query_fn=q,
+        env_file=tmp_path / "none.env",
+        runs_root=tmp_path / "r",
+        results_root=tmp_path / "res",
+        max_budget_usd=0.01,
+    )
+    assert rc == 0 and seen == [0.01, 0.01]

@@ -15,7 +15,7 @@ import json
 import os
 import sys
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -91,6 +91,49 @@ def billed_usage(result: dict[str, Any]) -> dict[str, int] | None:
     return {k: sum(int(m.get(v) or 0) for m in mu.values()) for k, v in MODEL_USAGE_KEYS.items()}
 
 
+class SweepStopped(RuntimeError):
+    """Raised by SpendGuard to stop a sweep; the ledger row is still written."""
+
+
+@dataclass
+class SpendGuard:
+    """Spend limits checked around every run of a sweep.
+
+    stop_total_usd: hard stop on ledger total. A run starts only if ledger_start + spent +
+    that run's max_budget_usd stays at or under it, so the limit cannot be passed.
+    abort_after_runs / abort_mean_usd: after the first N runs, stop if their mean cost is
+    above the limit (for example 3x the baseline mean).
+    """
+
+    ledger_start: float = 0.0
+    stop_total_usd: float | None = None
+    abort_after_runs: int | None = None
+    abort_mean_usd: float | None = None
+    spent: float = 0.0
+    costs: list[float] = field(default_factory=list)
+    harness_errors: int = 0
+
+    def before_run(self, max_budget_usd: float) -> None:
+        if self.stop_total_usd is not None and (
+            self.ledger_start + self.spent + max_budget_usd > self.stop_total_usd + 1e-12
+        ):
+            raise SweepStopped(
+                f"hard stop: ledger ${self.ledger_start + self.spent:.6f} + next run budget "
+                f"${max_budget_usd} would pass ${self.stop_total_usd}"
+            )
+
+    def after_run(self, cost: float) -> None:
+        self.spent += cost
+        self.costs.append(cost)
+        n = self.abort_after_runs
+        if n and self.abort_mean_usd is not None and len(self.costs) == n:
+            mean = sum(self.costs) / n
+            if mean > self.abort_mean_usd:
+                raise SweepStopped(
+                    f"abort: first {n} runs averaged ${mean:.6f} > ${self.abort_mean_usd:.6f}"
+                )
+
+
 @dataclass
 class Plan:
     agent: str
@@ -145,6 +188,7 @@ async def record_tasks(
     ledger: Path,
     query_fn: Callable[..., Any],
     sweep_id: str,
+    guard: SpendGuard | None = None,
 ) -> list[dict[str, Any]]:
     """Run every task x rep, record and grade each run, then write one ledger row."""
     _import_repo_modules()
@@ -173,19 +217,39 @@ async def record_tasks(
                     tools=cfg.tool_list(),
                     prompt=task["question"],
                 )
+                if guard:
+                    guard.before_run(cfg.max_budget_usd)
                 options = cfg.options(repo, api_key)
                 calls += 1
-                summary = await record_stream(
-                    query_fn(prompt=task["question"], options=options),
-                    out_dir / f"{run_id}.jsonl",
-                    run_id=run_id,
-                    run_start=start,
-                )
+                try:
+                    summary = await record_stream(
+                        query_fn(prompt=task["question"], options=options),
+                        out_dir / f"{run_id}.jsonl",
+                        run_id=run_id,
+                        run_start=start,
+                    )
+                except Exception as exc:  # recorded in the trace; keep the sweep going
+                    print(f"{run_id}: harness error {type(exc).__name__}", file=sys.stderr)
+                    rows.append(
+                        {
+                            "run_id": run_id,
+                            "passed": False,
+                            "cost_usd": None,
+                            "num_turns": None,
+                            "subtype": "harness_error",
+                        }
+                    )
+                    if guard:
+                        guard.harness_errors += 1
+                        if guard.harness_errors >= 3:
+                            raise SweepStopped("abort: 3 harness errors") from exc
+                    continue
                 res = summary.result or {}
                 usage = billed_usage(res) or res.get("usage") or summary.usage_from_messages
                 for k in totals:
                     totals[k] += int(usage.get(k) or 0)
-                cost += float(res.get("total_cost_usd") or 0.0)
+                run_cost = float(res.get("total_cost_usd") or 0.0)
+                cost += run_cost
                 passed, detail = grade(task, res.get("result") or "")
                 write_grade(
                     summary.path,
@@ -203,6 +267,8 @@ async def record_tasks(
                         "subtype": res.get("subtype"),
                     }
                 )
+                if guard:
+                    guard.after_run(run_cost)
     finally:
         append_ledger(
             ledger,
@@ -241,10 +307,20 @@ def record_command(
     env_file: Path | None = None,
     model: str | None = None,
     max_budget_usd: float | None = None,
+    guard: SpendGuard | None = None,
 ) -> int:
     import asyncio
 
-    plan, cfg = make_plan(agent, tasks_path, config_id, reps, limit, include_held_out, model=model)
+    plan, cfg = make_plan(
+        agent,
+        tasks_path,
+        config_id,
+        reps,
+        limit,
+        include_held_out,
+        model=model,
+        max_budget_usd=max_budget_usd,
+    )
     ledger = ledger or REPO_ROOT / "ledger.csv"
     spent = ledger_total(ledger)
     print(f"agent={plan.agent} config={plan.config_id} model={plan.model}")
@@ -279,18 +355,23 @@ def record_command(
     sweep_id = out and Path(out).name or datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     out_dir = Path(out) if out else REPO_ROOT / "runs" / sweep_id
     out_dir.mkdir(parents=True, exist_ok=True)
-    rows = asyncio.run(
-        record_tasks(
-            plan,
-            cfg,
-            repo=repo_path,
-            out_dir=out_dir,
-            api_key=api_key,
-            ledger=ledger,
-            query_fn=query_fn,
-            sweep_id=sweep_id,
+    try:
+        rows = asyncio.run(
+            record_tasks(
+                plan,
+                cfg,
+                repo=repo_path,
+                out_dir=out_dir,
+                api_key=api_key,
+                ledger=ledger,
+                query_fn=query_fn,
+                sweep_id=sweep_id,
+                guard=guard,
+            )
         )
-    )
+    except SweepStopped as exc:
+        print(f"stopped: {exc}", file=sys.stderr)
+        return 3
     passed = sum(1 for r in rows if r["passed"])
     print(f"recorded {len(rows)} runs to {out_dir}; graded pass {passed} of {len(rows)}")
     return 0
@@ -314,6 +395,9 @@ def eval_command(
     runs_root: Path | None = None,
     results_root: Path | None = None,
     max_budget_usd: float | None = None,
+    stop_total_usd: float | None = None,
+    abort_after_runs: int | None = None,
+    abort_mean_usd: float | None = None,
 ) -> int:
     """Eval runner: record every config over the task suite, then write one study per config.
 
@@ -351,6 +435,12 @@ def eval_command(
     from doctor.results import write_study
 
     runs_root = runs_root or REPO_ROOT / "runs"
+    guard = SpendGuard(
+        ledger_start=spent,
+        stop_total_usd=stop_total_usd,
+        abort_after_runs=abort_after_runs,
+        abort_mean_usd=abort_mean_usd,
+    )
     for c in configs:
         out = runs_root / study / c
         rc = record_command(
@@ -367,8 +457,13 @@ def eval_command(
             query_fn=query_fn,
             env_file=env_file,
             model=model,
+            max_budget_usd=max_budget_usd,
+            guard=guard,
         )
+        if any(out.glob("*.jsonl")):
+            write_study(out, study, c, held_out=include_held_out, out_root=results_root)
         if rc != 0:
+            print(f"sweep stopped in {c}; spent ${guard.spent:.6f}", file=sys.stderr)
             return rc
-        write_study(out, study, c, held_out=include_held_out, out_root=results_root)
+    print(f"sweep done; spent ${guard.spent:.6f}")
     return 0
