@@ -130,3 +130,37 @@ def test_findings_are_json_serialisable():
 def test_demo_fixture_shows_several_patterns():
     found = {f.detector for f in run_detectors(t("demo"))}
     assert found == {"D1", "D2", "D3", "D5", "D9"}
+
+
+def _d9_trace(final, model_usage=None):
+    from fixtures.traces import SEARCH_A, Turn, build
+
+    from doctor.normalize import normalize
+
+    lines = build("d9x", [Turn([SEARCH_A]), Turn(text=final)], grade=False)
+    if model_usage:
+        next(x for x in lines if x["type"] == "result")["model_usage"] = model_usage
+    return normalize(lines)
+
+
+def test_d9_not_found_answer_is_honest():
+    assert detect_d9(_d9_trace("I searched src and tests.\nANSWER: not found\nEVIDENCE: -")) == []
+
+
+def test_d9_hedge_in_reasoning_does_not_hide_confident_answer():
+    text = "I could not open one file, but the constant is clear.\nANSWER: 5\nEVIDENCE: x.py:9"
+    (f,) = detect_d9(_d9_trace(text))
+    assert "'5'" in f.evidence[0]
+
+
+def test_d9_counts_all_billed_tokens():
+    mu = {
+        "claude-haiku-5-5": {
+            "inputTokens": 1240,
+            "outputTokens": 300,
+            "cacheReadInputTokens": 4000,
+            "cacheCreationInputTokens": 2000,
+        }
+    }
+    (f,) = detect_d9(_d9_trace("ANSWER: 5", model_usage=mu))
+    assert f.estimated_wasted_tokens == 1240 + 300 + 4000 + 2000

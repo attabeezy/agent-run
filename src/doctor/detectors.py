@@ -45,12 +45,26 @@ D5_PATTERN = re.compile(
     r"|additional properties are not allowed|does not match",
     re.IGNORECASE,
 )
-# D9: final text that admits failure or uncertainty does not count as claiming success.
+# D9: an answer that admits failure or uncertainty does not count as claiming success.
+# Applied to the ANSWER: line when there is one (the repo_qa prompt asks for it and allows
+# "not found"), otherwise to the last line of the reply, so a hedge word in the reasoning
+# does not hide a confident wrong answer.
 D9_HEDGE_PATTERN = re.compile(
     r"could not|couldn't|unable to|cannot determine|can't determine|not sure|i don't know"
-    r"|do not know|was not able|wasn't able|no answer|insufficient (information|evidence)",
+    r"|do not know|was not able|wasn't able|no answer|insufficient (information|evidence)"
+    r"|^\W*not found\W*$|^\W*unknown\W*$",
     re.IGNORECASE,
 )
+_ANSWER_LINE = re.compile(r"^\s*\**ANSWER\**\s*:\s*(.+?)\s*$", re.IGNORECASE | re.MULTILINE)
+
+
+def final_answer(text: str) -> str:
+    """The last ANSWER: line's value, else the last non-empty line."""
+    hits = _ANSWER_LINE.findall(text or "")
+    if hits:
+        return hits[-1].strip()
+    lines = [x for x in (text or "").splitlines() if x.strip()]
+    return lines[-1].strip() if lines else ""
 
 
 @dataclass
@@ -392,20 +406,27 @@ def detect_d6(trace: Trace) -> list[Finding]:
 def detect_d9(trace: Trace) -> list[Finding]:
     """D9: the run finished normally with an answer but the grader marked it failed.
 
-    Needs a grade line; returns [] for ungraded runs. Answers that hedge (D9_HEDGE_PATTERN)
-    are honest failures, not premature success claims.
-    Waste: the whole run (input + output + cache read tokens from ResultMessage usage),
-    because the run produced no usable answer.
+    Needs a grade line; returns [] for ungraded runs. An answer (see final_answer) that
+    hedges or says "not found" is an honest failure, not a premature success claim.
+    Tokens: the whole run, input + cache write + cache read + output, from model_usage when
+    recorded (it includes tokens ResultMessage.usage omits), else from usage.
     """
     run = trace.run
     if run.grade_passed is not False or run.result_subtype != "success":
         return []
     text = run.final_text.strip()
-    if not text or D9_HEDGE_PATTERN.search(text):
+    answer = final_answer(text)
+    if not answer or D9_HEDGE_PATTERN.search(answer):
         return []
-    u = run.usage
-    waste = (
-        u.get("input_tokens", 0) + u.get("output_tokens", 0) + u.get("cache_read_input_tokens", 0)
+    u = run.billed_usage or run.usage
+    waste = sum(
+        int(u.get(k, 0) or 0)
+        for k in (
+            "input_tokens",
+            "cache_creation_input_tokens",
+            "cache_read_input_tokens",
+            "output_tokens",
+        )
     )
     last_turn = max((s.turn for s in trace.steps), default=run.num_turns)
     verify = [c for c in trace.tool_calls() if _short_tool(c.tool_name) == "run_tests"]
@@ -415,7 +436,7 @@ def detect_d9(trace: Trace) -> list[Finding]:
             severity="high",
             turns=[last_turn],
             evidence=[
-                f"final answer: {text[:200]!r}",
+                f"final answer: {answer[:200]!r}",
                 "grader: failed",
                 f"verification calls (run_tests): {len(verify)}",
             ],
@@ -426,7 +447,8 @@ def detect_d9(trace: Trace) -> list[Finding]:
             confidence="high",
             run_id=run.run_id,
             title="Premature finish",
-            estimation_method="whole-run input + output + cache read tokens from ResultMessage",
+            estimation_method="whole-run input + cache write + cache read + output tokens "
+            "(model_usage when recorded, else ResultMessage usage)",
             data={"final_text": text[:500]},
         )
     ]
