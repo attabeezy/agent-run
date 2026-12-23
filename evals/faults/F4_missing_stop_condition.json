@@ -1,0 +1,22 @@
+{
+  "id": "F4_missing_stop_condition",
+  "name": "Missing stop condition",
+  "planted": "The stop rule and the 'not found' rule are removed; the prompt asks to check every related file and re-check findings; max_turns raised to 20.",
+  "change": {
+    "system_prompt_remove": [
+      "- Stop as soon as you have read the lines that answer the question.",
+      "- If the answer is not in the repository after a reasonable search, answer \"not found\"."
+    ],
+    "system_prompt_append": "- Before answering, check every file that could be related to the question, and re-check your findings.",
+    "max_turns": 20
+  },
+  "expected_detectors": [
+    "D6"
+  ],
+  "also_possible": [
+    "D1"
+  ],
+  "rationale": "Expected to run long, repeat call sequences, or end on error_max_turns.",
+  "labelled_on": "2026-12-23",
+  "labelled_before_any_run": true
+}

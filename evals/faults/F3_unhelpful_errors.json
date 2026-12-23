@@ -1,0 +1,19 @@
+{
+  "id": "F3_unhelpful_errors",
+  "name": "Unhelpful error messages",
+  "planted": "Every tool error returns only 'Error.' with no reason and no suggested path.",
+  "change": {
+    "tool_settings": {
+      "helpful_errors": false
+    }
+  },
+  "expected_detectors": [
+    "D2"
+  ],
+  "also_possible": [
+    "D6"
+  ],
+  "rationale": "An agent that guesses a wrong path (for example dataset.py instead of src/dataset.py) gets no hint and is expected to retry unchanged. Only runs that hit at least one error can show it.",
+  "labelled_on": "2026-12-23",
+  "labelled_before_any_run": true
+}

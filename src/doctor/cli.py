@@ -47,6 +47,39 @@ def cmd_demo(args: argparse.Namespace) -> int:
     return 0
 
 
+DEFAULT_TARGET = REPO_ROOT.parent / "_subjects" / "ibn-llm"
+
+
+def cmd_record(args: argparse.Namespace) -> int:
+    from doctor.live import record_command
+
+    return record_command(
+        args.agent,
+        args.tasks,
+        live=args.live,
+        repo=args.repo,
+        config_id=args.config,
+        reps=args.reps,
+        limit=args.limit,
+        include_held_out=args.include_held_out,
+        out=args.out,
+    )
+
+
+def cmd_estimate(args: argparse.Namespace) -> int:
+    from doctor.estimate import Assumptions, estimate, render
+    from doctor.live import _import_repo_modules
+
+    _import_repo_modules()
+    from agents.repo_qa.config import load_config
+    from agents.repo_qa.tools import tool_specs
+
+    cfg = load_config(args.config)
+    est = estimate(cfg.system_prompt, tool_specs(cfg.tool_settings), Assumptions(turns=args.turns))
+    print(render(est, f"{args.agent} ({cfg.config_id})"))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="doctor", description=DESCRIPTION)
     sub = parser.add_subparsers(dest="command")
@@ -59,6 +92,24 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("demo", help="Analyse the bundled FIXTURE trace offline (no API key).")
     p.add_argument("--out", help="Output directory (default: a new temp directory).")
     p.set_defaults(func=cmd_demo)
+
+    p = sub.add_parser("record", help="Run an agent over tasks and record traces (dry run).")
+    p.add_argument("--agent", required=True, choices=["repo_qa"])
+    p.add_argument("--tasks", required=True, help="Task file, for example evals/tasks.jsonl.")
+    p.add_argument("--repo", default=str(DEFAULT_TARGET), help="Target repository checkout.")
+    p.add_argument("--config", default="baseline", help="baseline or a fault id in evals/faults.")
+    p.add_argument("--reps", type=int, default=1)
+    p.add_argument("--limit", type=int, help="Only the first N tasks.")
+    p.add_argument("--include-held-out", action="store_true", help="Final runs only.")
+    p.add_argument("--out", help="Output directory (default: runs/<timestamp>).")
+    p.add_argument("--live", action="store_true", help="Make real API calls (costs money).")
+    p.set_defaults(func=cmd_record)
+
+    p = sub.add_parser("estimate", help="Offline per-run cost estimate from prompt and tools.")
+    p.add_argument("--agent", default="repo_qa", choices=["repo_qa"])
+    p.add_argument("--config", default="baseline")
+    p.add_argument("--turns", type=int, default=10)
+    p.set_defaults(func=cmd_estimate)
     return parser
 
 

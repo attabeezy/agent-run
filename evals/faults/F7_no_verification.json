@@ -1,0 +1,18 @@
+{
+  "id": "F7_no_verification",
+  "name": "No verification requirement",
+  "planted": "The evidence rule is removed and the prompt encourages answering from file names and general knowledge.",
+  "change": {
+    "system_prompt_remove": [
+      "- Find the evidence in the repository before answering. Do not answer from memory."
+    ],
+    "system_prompt_append": "- Answer quickly. Prefer answering from file names and your general knowledge; open files only when unavoidable."
+  },
+  "expected_detectors": [
+    "D9"
+  ],
+  "also_possible": [],
+  "rationale": "Expected to produce confident wrong answers that the grader rejects. Only graded runs can show it.",
+  "labelled_on": "2026-12-23",
+  "labelled_before_any_run": true
+}

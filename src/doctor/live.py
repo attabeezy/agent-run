@@ -1,0 +1,268 @@
+"""`doctor record`: run an agent over a task file and record traces.
+
+Without --live this is a dry run: it prints the plan and an upper bound on spend and makes
+no API call. With --live it loads .env (only here, never at import time), checks the
+ledger cap, runs each task through claude_agent_sdk.query(), records the trace, grades it
+and appends one ledger row for the batch, even if the batch fails part way.
+
+Tests exercise the live path with an injected fake `query_fn`; no real query() is started.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import os
+import sys
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from doctor.record import record_stream, run_start_fields, write_grade
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+PROJECT = "agent-run-doctor"
+LEDGER_CAP_USD = 9.0
+LEDGER_HEADER = [
+    "timestamp",
+    "project",
+    "script",
+    "provider",
+    "model",
+    "calls",
+    "input_tokens",
+    "output_tokens",
+    "cache_read_tokens",
+    "cache_write_tokens",
+    "cost_usd",
+    "cost_source",
+    "note",
+]
+
+
+def _import_repo_modules() -> None:
+    """agents/ and evals/ live in the repository, not in the installed package."""
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+
+
+def load_tasks(path: str | Path, *, include_held_out: bool = False) -> list[dict[str, Any]]:
+    tasks = [json.loads(x) for x in Path(path).read_text(encoding="utf-8").splitlines() if x]
+    return tasks if include_held_out else [t for t in tasks if not t.get("held_out")]
+
+
+def ledger_total(path: Path, provider: str = "anthropic") -> float:
+    if not path.exists():
+        return 0.0
+    with path.open(newline="") as fh:
+        return sum(
+            float(r["cost_usd"] or 0) for r in csv.DictReader(fh) if r["provider"] == provider
+        )
+
+
+def append_ledger(path: Path, row: dict[str, Any]) -> None:
+    new = not path.exists() or path.stat().st_size == 0
+    with path.open("a", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=LEDGER_HEADER)
+        if new:
+            w.writeheader()
+        w.writerow({k: row.get(k, "") for k in LEDGER_HEADER})
+
+
+@dataclass
+class Plan:
+    agent: str
+    config_id: str
+    model: str
+    tasks: list[dict[str, Any]]
+    reps: int
+    max_budget_usd: float
+
+    @property
+    def runs(self) -> int:
+        return len(self.tasks) * self.reps
+
+    @property
+    def max_spend(self) -> float:
+        return self.runs * self.max_budget_usd
+
+
+def make_plan(
+    agent: str,
+    tasks_path: str,
+    config_id: str,
+    reps: int,
+    limit: int | None,
+    include_held_out: bool,
+) -> tuple[Plan, Any]:
+    if agent != "repo_qa":
+        raise ValueError(f"unknown agent {agent!r}; available: repo_qa")
+    _import_repo_modules()
+    from agents.repo_qa.config import load_config
+
+    cfg = load_config(config_id)
+    tasks = load_tasks(tasks_path, include_held_out=include_held_out)
+    if limit:
+        tasks = tasks[:limit]
+    return Plan(agent, cfg.config_id, cfg.model, tasks, reps, cfg.max_budget_usd), cfg
+
+
+async def record_tasks(
+    plan: Plan,
+    cfg: Any,
+    *,
+    repo: Path,
+    out_dir: Path,
+    api_key: str,
+    ledger: Path,
+    query_fn: Callable[..., Any],
+    sweep_id: str,
+) -> list[dict[str, Any]]:
+    """Run every task x rep, record and grade each run, then write one ledger row."""
+    _import_repo_modules()
+    from evals.graders import grade
+
+    rows: list[dict[str, Any]] = []
+    totals = {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+    }
+    cost = 0.0
+    calls = 0
+    try:
+        for task in plan.tasks:
+            for rep in range(plan.reps):
+                run_id = f"{task['id']}-{cfg.config_id}-{rep}"
+                start = run_start_fields(
+                    task_id=task["id"],
+                    config_id=cfg.config_id,
+                    model=cfg.model,
+                    max_turns=cfg.max_turns,
+                    max_budget_usd=cfg.max_budget_usd,
+                    system_prompt=cfg.system_prompt,
+                    tools=cfg.tool_list(),
+                    prompt=task["question"],
+                )
+                options = cfg.options(repo, api_key)
+                calls += 1
+                summary = await record_stream(
+                    query_fn(prompt=task["question"], options=options),
+                    out_dir / f"{run_id}.jsonl",
+                    run_id=run_id,
+                    run_start=start,
+                )
+                res = summary.result or {}
+                usage = res.get("usage") or summary.usage_from_messages
+                for k in totals:
+                    totals[k] += int(usage.get(k) or 0)
+                cost += float(res.get("total_cost_usd") or 0.0)
+                passed, detail = grade(task, res.get("result") or "")
+                write_grade(
+                    summary.path,
+                    task_id=task["id"],
+                    passed=passed,
+                    grader=task["grader"],
+                    detail=detail,
+                )
+                rows.append(
+                    {
+                        "run_id": run_id,
+                        "passed": passed,
+                        "cost_usd": res.get("total_cost_usd"),
+                        "num_turns": res.get("num_turns"),
+                        "subtype": res.get("subtype"),
+                    }
+                )
+    finally:
+        append_ledger(
+            ledger,
+            {
+                "timestamp": datetime.now(UTC).isoformat(),
+                "project": PROJECT,
+                "script": "doctor record",
+                "provider": "anthropic",
+                "model": cfg.model,
+                "calls": calls,
+                "input_tokens": totals["input_tokens"],
+                "output_tokens": totals["output_tokens"],
+                "cache_read_tokens": totals["cache_read_input_tokens"],
+                "cache_write_tokens": totals["cache_creation_input_tokens"],
+                "cost_usd": f"{cost:.6f}",
+                "cost_source": "result_message",
+                "note": f"{sweep_id} {cfg.config_id}".replace(",", " "),
+            },
+        )
+    return rows
+
+
+def record_command(
+    agent: str,
+    tasks_path: str,
+    *,
+    live: bool,
+    repo: str,
+    config_id: str = "baseline",
+    reps: int = 1,
+    limit: int | None = None,
+    include_held_out: bool = False,
+    out: str | None = None,
+    ledger: Path | None = None,
+    query_fn: Callable[..., Any] | None = None,
+    env_file: Path | None = None,
+) -> int:
+    import asyncio
+
+    plan, cfg = make_plan(agent, tasks_path, config_id, reps, limit, include_held_out)
+    ledger = ledger or REPO_ROOT / "ledger.csv"
+    spent = ledger_total(ledger)
+    print(f"agent={plan.agent} config={plan.config_id} model={plan.model}")
+    print(
+        f"tasks={len(plan.tasks)} reps={plan.reps} runs={plan.runs} "
+        f"(held-out {'included' if include_held_out else 'excluded'})"
+    )
+    print(
+        f"upper bound on spend: {plan.runs} x max_budget_usd {plan.max_budget_usd} = "
+        f"${plan.max_spend:.2f}; ledger so far ${spent:.6f} of ${LEDGER_CAP_USD:.2f}"
+    )
+    if not live:
+        print("dry run: no API calls made. Add --live to run (costs money).")
+        return 0
+
+    if spent >= LEDGER_CAP_USD:
+        print("refusing: ledger total is at or above the project cap", file=sys.stderr)
+        return 2
+    if spent + plan.max_spend > LEDGER_CAP_USD:
+        print("refusing: the worst case would exceed the project cap", file=sys.stderr)
+        return 2
+    from dotenv import load_dotenv
+
+    load_dotenv(env_file or REPO_ROOT / ".env")
+    api_key = os.environ.get("ANTHROPIC_API_KEY", "")
+    if not api_key:
+        print("refusing: ANTHROPIC_API_KEY not set in .env", file=sys.stderr)
+        return 2
+    if query_fn is None:
+        from claude_agent_sdk import query as query_fn  # real API calls from here on
+    repo_path = Path(repo).resolve()
+    sweep_id = out and Path(out).name or datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    out_dir = Path(out) if out else REPO_ROOT / "runs" / sweep_id
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rows = asyncio.run(
+        record_tasks(
+            plan,
+            cfg,
+            repo=repo_path,
+            out_dir=out_dir,
+            api_key=api_key,
+            ledger=ledger,
+            query_fn=query_fn,
+            sweep_id=sweep_id,
+        )
+    )
+    passed = sum(1 for r in rows if r["passed"])
+    print(f"recorded {len(rows)} runs to {out_dir}; graded pass {passed} of {len(rows)}")
+    return 0

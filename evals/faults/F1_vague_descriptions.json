@@ -1,0 +1,26 @@
+{
+  "id": "F1_vague_descriptions",
+  "name": "Vague tool descriptions",
+  "planted": "Every tool description is one word and parameters have no descriptions.",
+  "change": {
+    "tool_settings": {
+      "descriptions": {
+        "list_files": "Files.",
+        "read_file": "Read.",
+        "search": "Find.",
+        "run_tests": "Tests."
+      },
+      "plain_params": true
+    }
+  },
+  "expected_detectors": [
+    "D4"
+  ],
+  "also_possible": [
+    "D5",
+    "D1"
+  ],
+  "rationale": "Without descriptions the agent is expected to pick the wrong tool first or guess argument shapes. D4 (wrong tool first) is the matching pattern but is not implemented yet, so the current detector set is expected to miss this fault unless D5 fires on guessed arguments. Recorded as a known recall gap.",
+  "labelled_on": "2026-12-23",
+  "labelled_before_any_run": true
+}

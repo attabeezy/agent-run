@@ -1,0 +1,21 @@
+{
+  "id": "F8_pagination_without_cursor",
+  "name": "Pagination without a cursor",
+  "planted": "list_files and search pages are small (10 and 5) and say 'more results available; call again', but there is no page parameter, so calling again returns the same page.",
+  "change": {
+    "tool_settings": {
+      "page_cursor": false,
+      "list_page_entries": 10,
+      "search_max_results": 5
+    }
+  },
+  "expected_detectors": [
+    "D1"
+  ],
+  "also_possible": [
+    "D6"
+  ],
+  "rationale": "Following the hint repeats an identical call with an identical result (D1); three or more repeats in a row are a D6 loop, which subsumes D1 in the report.",
+  "labelled_on": "2026-12-23",
+  "labelled_before_any_run": true
+}

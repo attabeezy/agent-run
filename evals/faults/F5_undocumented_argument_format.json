@@ -1,0 +1,19 @@
+{
+  "id": "F5_undocumented_argument_format",
+  "name": "Undocumented argument format",
+  "planted": "read_file requires a 'range' string in the undocumented format START:END; anything else fails validation.",
+  "change": {
+    "tool_settings": {
+      "range_arg": true
+    }
+  },
+  "expected_detectors": [
+    "D5"
+  ],
+  "also_possible": [
+    "D2"
+  ],
+  "rationale": "The schema shows only 'range: string' with no description or example, so first attempts are expected to fail with 'Input validation error'.",
+  "labelled_on": "2026-12-23",
+  "labelled_before_any_run": true
+}

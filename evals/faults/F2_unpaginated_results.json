@@ -1,0 +1,17 @@
+{
+  "id": "F2_unpaginated_results",
+  "name": "Unpaginated tool results",
+  "planted": "read_file returns the whole file, list_files returns the whole recursive tree, search returns every match, run_tests returns full output.",
+  "change": {
+    "tool_settings": {
+      "paginate": false
+    }
+  },
+  "expected_detectors": [
+    "D3"
+  ],
+  "also_possible": [],
+  "rationale": "Fires when a run reads a file or search result above 20,000 characters (for example src/audit_dataset.py, docs/RESEARCH.md, or a search that matches the IBNBench CSVs). Tasks that only touch small files will not trigger it; per-run labels are assigned from this rule before detectors run.",
+  "labelled_on": "2026-12-23",
+  "labelled_before_any_run": true
+}

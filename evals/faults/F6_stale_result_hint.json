@@ -1,0 +1,22 @@
+{
+  "id": "F6_stale_result_hint",
+  "name": "Results presented as non-persistent",
+  "planted": "Every tool result ends with a note that results may be stale and should be re-checked; the 'results persist' rule is removed from the prompt.",
+  "change": {
+    "tool_settings": {
+      "stale_hint": true
+    },
+    "system_prompt_remove": [
+      "- Tool results persist for the whole run; do not repeat a call you have already made."
+    ]
+  },
+  "expected_detectors": [
+    "D1"
+  ],
+  "also_possible": [
+    "D6"
+  ],
+  "rationale": "The agent is told to call again to confirm, so identical calls with identical results are expected.",
+  "labelled_on": "2026-12-23",
+  "labelled_before_any_run": true
+}
