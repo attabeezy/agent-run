@@ -13,8 +13,17 @@ _ANSWER = re.compile(r"^\s*\**ANSWER\**\s*:\s*(.+?)\s*$", re.IGNORECASE | re.MUL
 
 
 def extract_answer(text: str) -> str:
+    """The last ANSWER: line's value; without one, the last non-empty line of the reply."""
     hits = _ANSWER.findall(text or "")
-    return hits[-1].strip() if hits else (text or "").strip()
+    if hits:
+        return hits[-1].strip()
+    lines = [x for x in (text or "").splitlines() if x.strip()]
+    return lines[-1].strip() if lines else ""
+
+
+def _items(s: str) -> set[str]:
+    parts = re.split(r"[,;/]|\band\b", s)
+    return {_norm(x) for x in parts if _norm(x)}
 
 
 def _norm(s: str) -> str:
@@ -28,12 +37,14 @@ def grade(task: dict[str, Any], final_text: str) -> tuple[bool, str]:
     kind = task["grader"]
     want = task["answer"]
     if kind == "exact":
-        ok = _norm(got) == _norm(want)
+        # whitespace-insensitive, so ">=3.12, <3.13" matches ">=3.12,<3.13"
+        ok = re.sub(r"\s+", "", _norm(got)) == re.sub(r"\s+", "", _norm(want))
     elif kind == "number":
         nums = re.findall(r"-?\d[\d,]*\.?\d*", got)
         ok = any(float(n.replace(",", "")) == float(want) for n in nums[:1])
     elif kind == "contains_all":
-        ok = all(_norm(w) in _norm(got) for w in want)
+        # the listed items exactly, in any order, with no extra items
+        ok = _items(got) == {_norm(w) for w in want}
     elif kind == "regex":
         ok = re.search(want, got, re.IGNORECASE | re.DOTALL) is not None
     else:
