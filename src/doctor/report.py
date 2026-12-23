@@ -1,0 +1,136 @@
+"""Report: run the detectors over traces and write report.md and findings.json."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from doctor import detectors as d
+from doctor.detectors import Finding, run_detectors
+from doctor.normalize import Trace, load_traces
+from doctor.record import redact_text
+
+SEVERITY_RANK = {"high": 0, "medium": 1, "low": 2}
+FIXTURE_LABEL = (
+    "FIXTURE: this report analyses a hand-written trace from tests/fixtures/, "
+    "not a recorded agent run. It will be replaced by a real recorded trace."
+)
+
+
+def thresholds() -> dict[str, Any]:
+    return {
+        "chars_per_token": d.CHARS_PER_TOKEN,
+        "d3_max_result_chars": d.D3_MAX_RESULT_CHARS,
+        "d6_max_period": d.D6_MAX_PERIOD,
+        "d6_min_repeats": d.D6_MIN_REPEATS,
+        "d6_tail_calls": d.D6_TAIL_CALLS,
+        "severity_high_tokens": d.SEVERITY_HIGH,
+        "severity_medium_tokens": d.SEVERITY_MEDIUM,
+    }
+
+
+def rank(findings: list[Finding]) -> list[Finding]:
+    return sorted(
+        findings,
+        key=lambda f: (-f.estimated_wasted_tokens, SEVERITY_RANK.get(f.severity, 3), f.detector),
+    )
+
+
+def analyse_traces(traces: list[Trace]) -> list[Finding]:
+    out: list[Finding] = []
+    for tr in traces:
+        out.extend(run_detectors(tr))
+    return rank(out)
+
+
+def findings_payload(
+    traces: list[Trace], findings: list[Finding], source: str, fixture: bool
+) -> dict[str, Any]:
+    return {
+        "version": 1,
+        "generated_at": datetime.now(UTC).isoformat(),
+        "source": source,
+        "fixture": fixture,
+        "thresholds": thresholds(),
+        "runs": [asdict(t.run) for t in traces],
+        "findings": [f.to_dict() for f in findings],
+    }
+
+
+def _fmt(n: float | int | None) -> str:
+    if n is None:
+        return "-"
+    if isinstance(n, float):
+        return f"{n:.6f}"
+    return f"{n:,}"
+
+
+def render_markdown(payload: dict[str, Any]) -> str:
+    findings = payload["findings"]
+    runs = payload["runs"]
+    total = sum(f["estimated_wasted_tokens"] for f in findings)
+    out = ["# Agent run doctor report", ""]
+    if payload["fixture"]:
+        out += [f"> {FIXTURE_LABEL}", ""]
+    out += [
+        f"Source: `{payload['source']}`. Runs: {len(runs)}. Findings: {len(findings)}. "
+        f"Estimated wasted tokens: {total:,} (sum of findings; findings can overlap, and each "
+        "estimate is a lower bound, see method per finding).",
+        "",
+        "## Runs",
+        "",
+        "| run_id | task | config | model | outcome | turns | cost_usd | input tok | output tok |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for r in runs:
+        u = r.get("usage") or {}
+        out.append(
+            f"| {r['run_id']} | {r['task_id']} | {r['config_id']} | {r['model']} | "
+            f"{r['outcome']} | {r['num_turns']} | {_fmt(r['cost_usd'])} | "
+            f"{_fmt(u.get('input_tokens'))} | {_fmt(u.get('output_tokens'))} |"
+        )
+    out += ["", "## Findings, ranked by estimated waste", ""]
+    if not findings:
+        out += ["No detector fired.", ""]
+    for i, f in enumerate(findings, 1):
+        turns = ", ".join(str(t) for t in f["turns"])
+        out += [
+            f"### {i}. {f['detector']} {f['title']}",
+            "",
+            f"- Run `{f['run_id']}`, turns {turns}. Severity {f['severity']}, "
+            f"confidence {f['confidence']}.",
+            f"- Estimated waste: {f['estimated_wasted_tokens']:,} tokens. "
+            f"Method: {f['estimation_method']}.",
+            "- Evidence:",
+            *[f"  - {e}" for e in f["evidence"]],
+            f"- Cause: {f['cause']}",
+            f"- Suggested change: {f['suggested_change']}",
+            "",
+        ]
+    out += ["## Detector thresholds", ""]
+    out += [f"- {k}: {v:,}" for k, v in payload["thresholds"].items()]
+    out += [
+        "",
+        "Causes and suggested changes come from rule templates. Model review of flagged spans "
+        "is not built yet.",
+        "",
+    ]
+    return "\n".join(out)
+
+
+def analyse(
+    path: str | Path, out_dir: str | Path, *, fixture: bool = False, source: str | None = None
+) -> dict[str, Any]:
+    """Analyse a trace file or directory; write report.md and findings.json to out_dir."""
+    traces = load_traces(path)
+    findings = analyse_traces(traces)
+    source = source or redact_text(str(path), str(Path.home()))
+    payload = findings_payload(traces, findings, source, fixture)
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "findings.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    (out / "report.md").write_text(render_markdown(payload), encoding="utf-8")
+    return payload
