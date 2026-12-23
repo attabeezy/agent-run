@@ -25,5 +25,7 @@ def test_demo_fixture_runs_offline(tmp_path, capsys):
     assert report.startswith("# Agent run doctor report\n\n> FIXTURE")
     payload = json.loads((tmp_path / "findings.json").read_text())
     assert payload["fixture"] is True
-    wastes = [f["estimated_wasted_tokens"] for f in payload["findings"]]
+    found = payload["findings"]
+    assert found[0]["detector"] == "D9"  # failed run listed first, apart from waste
+    wastes = [f["estimated_wasted_tokens"] for f in found[1:]]
     assert wastes == sorted(wastes, reverse=True)

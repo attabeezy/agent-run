@@ -17,7 +17,8 @@ Checks:
   read 0.1x reproduces `total_cost_usd` to the 6th decimal on all 5 runs, so the price table
   in DECISIONS.md holds for these runs.
 - `model_usage` counts about 1,240 uncached input tokens per run that `ResultMessage.usage`
-  does not (usage shows 4 to 8 input tokens). The SDK makes a call outside the main loop.
+  does not (usage shows 4 to 8 input tokens), apparently from a call outside the main
+  loop that was not identified.
   The ledger now takes tokens from `model_usage`. The first ledger row (probe-5) was written
   before that fix: its cost is correct, its input_tokens column (30) undercounts.
 - The first turn's cached prefix is about 1,840 tokens (system prompt, tool schemas, task

@@ -25,9 +25,9 @@ def _summary(payload: dict, out: Path) -> None:
     print(f"Runs: {len(payload['runs'])}  Findings: {len(findings)}")
     for i, f in enumerate(findings, 1):
         turns = ",".join(str(t) for t in f["turns"])
+        size = "failed run" if f["detector"] == "D9" else f"~{f['estimated_wasted_tokens']:,} tok"
         print(
-            f"{i:>2}. {f['detector']} {f['severity']:<6} ~{f['estimated_wasted_tokens']:>7,} tok"
-            f"  turns {turns:<10} {f['title']}"
+            f"{i:>2}. {f['detector']} {f['severity']:<6} {size:>12}  turns {turns:<10} {f['title']}"
         )
     print(f"Wrote {out / 'report.md'} and {out / 'findings.json'}")
 

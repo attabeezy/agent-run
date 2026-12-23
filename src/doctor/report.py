@@ -32,10 +32,21 @@ def thresholds() -> dict[str, Any]:
     }
 
 
+# Outcome detectors flag a failed run, not waste inside a run. Their "waste" is the whole
+# run, which would always top a waste ranking, so they are listed in their own section.
+OUTCOME_DETECTORS = {"D9"}
+
+
 def rank(findings: list[Finding]) -> list[Finding]:
+    """Outcome findings first, then waste findings by estimated wasted tokens."""
     return sorted(
         findings,
-        key=lambda f: (-f.estimated_wasted_tokens, SEVERITY_RANK.get(f.severity, 3), f.detector),
+        key=lambda f: (
+            f.detector not in OUTCOME_DETECTORS,
+            -f.estimated_wasted_tokens,
+            SEVERITY_RANK.get(f.severity, 3),
+            f.detector,
+        ),
     )
 
 
@@ -68,17 +79,36 @@ def _fmt(n: float | int | None) -> str:
     return f"{n:,}"
 
 
+def _finding_md(i: int, f: dict[str, Any], label: str) -> list[str]:
+    turns = ", ".join(str(t) for t in f["turns"])
+    return [
+        f"### {i}. {f['detector']} {f['title']}",
+        "",
+        f"- Run `{f['run_id']}`, turns {turns}. Severity {f['severity']}, "
+        f"confidence {f['confidence']}.",
+        f"- {label}: {f['estimated_wasted_tokens']:,} tokens. Method: {f['estimation_method']}.",
+        "- Evidence:",
+        *[f"  - {e}" for e in f["evidence"]],
+        f"- Cause: {f['cause']}",
+        f"- Suggested change: {f['suggested_change']}",
+        "",
+    ]
+
+
 def render_markdown(payload: dict[str, Any]) -> str:
     findings = payload["findings"]
+    outcome = [f for f in findings if f["detector"] in OUTCOME_DETECTORS]
+    waste = [f for f in findings if f["detector"] not in OUTCOME_DETECTORS]
     runs = payload["runs"]
-    total = sum(f["estimated_wasted_tokens"] for f in findings)
+    total = sum(f["estimated_wasted_tokens"] for f in waste)
     out = ["# Agent run doctor report", ""]
     if payload["fixture"]:
         out += [f"> {FIXTURE_LABEL}", ""]
     out += [
-        f"Source: `{payload['source']}`. Runs: {len(runs)}. Findings: {len(findings)}. "
-        f"Estimated wasted tokens: {total:,} (sum of findings; findings can overlap, and each "
-        "estimate is a lower bound, see method per finding).",
+        f"Source: `{payload['source']}`. Runs: {len(runs)}. Findings: {len(findings)} "
+        f"({len(outcome)} failed-run, {len(waste)} waste). Estimated wasted tokens: {total:,} "
+        "(sum of waste findings; they can overlap, and each estimate is a lower bound, see "
+        "method per finding).",
         "",
         "## Runs",
         "",
@@ -92,24 +122,16 @@ def render_markdown(payload: dict[str, Any]) -> str:
             f"{r['outcome']} | {r['num_turns']} | {_fmt(r['cost_usd'])} | "
             f"{_fmt(u.get('input_tokens'))} | {_fmt(u.get('output_tokens'))} |"
         )
-    out += ["", "## Findings, ranked by estimated waste", ""]
-    if not findings:
-        out += ["No detector fired.", ""]
-    for i, f in enumerate(findings, 1):
-        turns = ", ".join(str(t) for t in f["turns"])
-        out += [
-            f"### {i}. {f['detector']} {f['title']}",
-            "",
-            f"- Run `{f['run_id']}`, turns {turns}. Severity {f['severity']}, "
-            f"confidence {f['confidence']}.",
-            f"- Estimated waste: {f['estimated_wasted_tokens']:,} tokens. "
-            f"Method: {f['estimation_method']}.",
-            "- Evidence:",
-            *[f"  - {e}" for e in f["evidence"]],
-            f"- Cause: {f['cause']}",
-            f"- Suggested change: {f['suggested_change']}",
-            "",
-        ]
+    out += ["", "## Failed runs (ranked separately from waste)", ""]
+    if not outcome:
+        out += ["None flagged.", ""]
+    for i, f in enumerate(outcome, 1):
+        out += _finding_md(i, f, "Tokens spent on the failed run")
+    out += ["## Waste findings, ranked by estimated waste", ""]
+    if not waste:
+        out += ["No waste detector fired.", ""]
+    for i, f in enumerate(waste, 1):
+        out += _finding_md(i, f, "Estimated waste")
     out += ["## Detector thresholds", ""]
     out += [f"- {k}: {v:,}" for k, v in payload["thresholds"].items()]
     out += [
