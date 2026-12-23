@@ -21,7 +21,33 @@ from pathlib import Path
 from typing import Any
 
 from doctor.detectors import DETECTORS, run_detectors
-from doctor.normalize import load_traces
+from doctor.normalize import Trace, load_traces
+
+# Per-run label rules, copied from evals/faults/README.md ("Known limits before running")
+# and each fault's rationale, written before any run. A run that does not meet its fault's
+# rule is not labelled faulty under rule-level scoring. Faults without a rule: every run.
+LABEL_RULES = {
+    "F2_unpaginated_results": (
+        "a tool result above 20,000 characters",
+        lambda t: any(s.kind == "tool_result" and s.result_chars > 20_000 for s in t.steps),
+    ),
+    "F3_unhelpful_errors": (
+        "at least one tool error",
+        lambda t: any(s.kind == "tool_result" and s.is_error for s in t.steps),
+    ),
+    "F7_no_verification": ("the run is graded", lambda t: t.run.grade_passed is not None),
+}
+BY_CONSTRUCTION = {
+    "F2_unpaginated_results": "the F2 label rule (result > 20,000 chars) equals the D3 "
+    "threshold, so rule-level F2 recall on D3 is true by construction",
+    "F5_undocumented_argument_format": "the planted F5 error text starts with 'Input "
+    "validation error', which D5_PATTERN matches, so F5 recall on D5 is largely by construction",
+}
+
+
+def rule_eligible(fid: str, trace: Trace) -> bool:
+    rule = LABEL_RULES.get(fid)
+    return True if rule is None else bool(rule[1](trace))
 
 
 def _rate(p: int, n: int) -> str:
@@ -39,12 +65,16 @@ def score(
         lenient = expected | set(lab.get("also_possible", []))
         traces = load_traces(d)
         detected = 0
+        eligible = eligible_detected = 0
         fired = Counter()
         for t in traces:
             found = run_detectors(t)
             names = {f.detector for f in found}
             fired.update(names)
             detected += bool(names & expected)
+            if rule_eligible(fid, t):
+                eligible += 1
+                eligible_detected += bool(names & expected)
             total_findings += len(found)
             tp += sum(1 for f in found if f.detector in expected)
             tp_lenient += sum(1 for f in found if f.detector in lenient)
@@ -58,6 +88,11 @@ def score(
                 "detected_runs": detected,
                 "recall": _rate(detected, len(traces)),
                 "fault_detected": detected > 0,
+                "label_rule": LABEL_RULES[fid][0] if fid in LABEL_RULES else "every run",
+                "rule_runs": eligible,
+                "rule_detected_runs": eligible_detected,
+                "rule_recall": _rate(eligible_detected, eligible),
+                "by_construction": BY_CONSTRUCTION.get(fid),
                 "runs_with_detector": dict(sorted(fired.items())),
                 "passes": sum(1 for t in traces if t.run.grade_passed),
                 "cost_usd": round(sum(t.run.cost_usd or 0 for t in traces), 6),
@@ -83,6 +118,10 @@ def score(
             "faulty_runs": runs,
             "detected_runs": detected,
             "recall_runs": _rate(detected, runs),
+            "recall_rule_level": _rate(
+                sum(r["rule_detected_runs"] for r in per_fault),
+                sum(r["rule_runs"] for r in per_fault),
+            ),
             "faults_detected": f"{sum(r['fault_detected'] for r in per_fault)} of {len(per_fault)}",
             "findings_total": total_findings,
             "true_positive_findings": tp,
@@ -101,14 +140,17 @@ def render(payload: dict[str, Any]) -> str:
         f"{payload['git_commit']}. Labels written 2026-12-23 before any run. Run-level, strict "
         "(primary labels); lenient precision also accepts each fault's also_possible labels.",
         "",
-        f"- Recall: {s['recall_runs']} faulty runs; faults detected in at least one run: "
-        f"{s['faults_detected']}.",
+        f"- Recall, run level (every run of a fault counts as faulty): {s['recall_runs']}.",
+        f"- Recall, rule level (only runs meeting the documented per-run label rule): "
+        f"{s['recall_rule_level']}.",
+        f"- Faults detected in at least one run: {s['faults_detected']}.",
         f"- Precision: {s['precision']} of findings (lenient {s['precision_lenient']}).",
         f"- Clean runs: {c['runs']}, findings {c['findings']} "
         f"({c['false_alarms_per_clean_run']} per clean run), by detector {c['by_detector']}.",
         "",
-        "| fault | expected | runs | detected (recall) | runs per detector fired | pass | cost |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| fault | expected | runs | run-level recall | label rule | rule-level recall | "
+        "runs per detector fired | pass | cost |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for r in payload["rows"]:
         exp = ", ".join(r["expected"])
@@ -116,10 +158,28 @@ def render(payload: dict[str, Any]) -> str:
             exp += " (not implemented)"
         fired = ", ".join(f"{k}:{v}" for k, v in r["runs_with_detector"].items()) or "none"
         out.append(
-            f"| {r['fault']} | {exp} | {r['runs']} | {r['recall']} | {fired} | "
-            f"{r['passes']} of {r['runs']} | ${r['cost_usd']:.6f} |"
+            f"| {r['fault']} | {exp} | {r['runs']} | {r['recall']} | {r['label_rule']} | "
+            f"{r['rule_recall']} | {fired} | {r['passes']} of {r['runs']} | "
+            f"${r['cost_usd']:.6f} |"
         )
-    out += ["", "Misses and false alarms are listed as measured; labels were not changed.", ""]
+    notes = [
+        f"- {r['fault']}: {r['by_construction']}."
+        for r in payload["rows"]
+        if r.get("by_construction")
+    ]
+    out += [
+        "",
+        "Partly true by construction (labels and planted faults were fixed before any run "
+        "and are not changed):",
+        *notes,
+        "",
+        "The more meaningful evidence is the false-alarm rate on clean runs, recall on the "
+        "other faults, and the unplanted real failure in the target repo (the ibn-llm "
+        "FlowConflict-ODL.csv hash mismatch behind task t14).",
+        "",
+        "Misses and false alarms are listed as measured.",
+        "",
+    ]
     return "\n".join(out)
 
 

@@ -37,3 +37,20 @@ def test_scores(tmp_path):
     assert p["summary"]["precision_lenient"] == "2 of 3 (67%)"
     md = (tmp_path / "out" / "fault-study.md").read_text()
     assert "D4 (not implemented)" in md
+
+
+def test_rule_level_scoring(tmp_path):
+    labels = tmp_path / "labels"
+    labels.mkdir()
+    (labels / "F3_unhelpful_errors.json").write_text(
+        json.dumps({"expected_detectors": ["D2"], "also_possible": []})
+    )
+    root = tmp_path / "faults"
+    # d2_retry hits errors (eligible, detected); clean has no error (not eligible)
+    _dir(root, "F3_unhelpful_errors", ["d2_retry", "clean"])
+    clean = _dir(tmp_path, "clean", ["clean"])
+    p = write_scores(root, clean, labels, tmp_path / "out")
+    (r,) = p["rows"]
+    assert r["recall"] == "1 of 2 (50%)"
+    assert r["rule_runs"] == 1 and r["rule_recall"] == "1 of 1 (100%)"
+    assert p["summary"]["recall_rule_level"] == "1 of 1 (100%)"
