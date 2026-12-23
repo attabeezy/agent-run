@@ -91,7 +91,20 @@ def _finding_md(i: int, f: dict[str, Any], label: str) -> list[str]:
         *[f"  - {e}" for e in f["evidence"]],
         f"- Cause: {f['cause']}",
         f"- Suggested change: {f['suggested_change']}",
+        *_review_md(f.get("review")),
         "",
+    ]
+
+
+def _review_md(r: dict[str, Any] | None) -> list[str]:
+    if not r:
+        return []
+    verdict = "agrees with the rule" if r["agrees_with_rule"] else "disagrees with the rule"
+    turns = ", ".join(str(t) for t in r["evidence_turns"])
+    return [
+        f"- Model review ({r['model']}, {verdict}, confidence {r['confidence']}, turns {turns}):",
+        f"  - Cause: {r['cause']}",
+        f"  - Change ({r['change_target']}): {r['suggested_change']}",
     ]
 
 
@@ -136,8 +149,8 @@ def render_markdown(payload: dict[str, Any]) -> str:
     out += [f"- {k}: {v:,}" for k, v in payload["thresholds"].items()]
     out += [
         "",
-        "Causes and suggested changes come from rule templates. Model review of flagged spans "
-        "is not built yet.",
+        "Causes and suggested changes come from rule templates; a model review, when present, "
+        "reads only the flagged span and is marked as such.",
         "",
     ]
     return "\n".join(out)

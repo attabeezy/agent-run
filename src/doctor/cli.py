@@ -128,6 +128,12 @@ def cmd_score_faults(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_review(args: argparse.Namespace) -> int:
+    from doctor.review import review_command
+
+    return review_command(args.run_dir, live=args.live, out=args.out, limit=args.limit)
+
+
 def cmd_estimate(args: argparse.Namespace) -> int:
     from doctor.estimate import Assumptions, estimate, render
     from doctor.live import _import_repo_modules
@@ -215,6 +221,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--labels", default="evals/faults")
     p.add_argument("--out", default="results/fault-study")
     p.set_defaults(func=cmd_score_faults)
+
+    p = sub.add_parser("review", help="Model review of flagged spans only (dry run).")
+    p.add_argument("run_dir")
+    p.add_argument("--out", help="Output directory (default: the run directory).")
+    p.add_argument("--limit", type=int, help="Review only the top N findings.")
+    p.add_argument("--live", action="store_true", help="Make real API calls (costs money).")
+    p.set_defaults(func=cmd_review)
 
     p = sub.add_parser("results", help="Write a results/ study file from recorded traces.")
     p.add_argument("run_dir")
