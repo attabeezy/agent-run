@@ -50,7 +50,7 @@ Record the revised config on the same non-held-out tasks, then compare:
 
 Report pass counts with run counts, median and worst-case turns, tokens, cost and latency,
 and list regressions as well as gains. Run the held-out tasks only once, at the end
-(`--include-held-out`). If the fix does not help, say so.
+(`--split held-out`, which runs only the held-out tasks). If the fix does not help, say so.
 
 ## Rules
 

@@ -67,7 +67,7 @@ def cmd_record(args: argparse.Namespace) -> int:
         config_id=args.config,
         reps=args.reps,
         limit=args.limit,
-        include_held_out=args.include_held_out,
+        split=args.split.replace("-", "_"),
         out=args.out,
         model=args.model,
         max_budget_usd=args.max_budget_usd,
@@ -86,7 +86,7 @@ def cmd_eval(args: argparse.Namespace) -> int:
         repo=args.repo,
         reps=args.reps,
         limit=args.limit,
-        include_held_out=args.include_held_out,
+        split=args.split.replace("-", "_"),
         model=args.model,
         max_budget_usd=args.max_budget_usd,
         stop_total_usd=args.stop_at_usd,
@@ -186,7 +186,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Default claude-haiku-5-5; sets the per-run budget for the model.",
     )
     p.add_argument("--limit", type=int, help="Only the first N tasks.")
-    p.add_argument("--include-held-out", action="store_true", help="Final runs only.")
+    p.add_argument(
+        "--split",
+        choices=["dev", "held-out", "all"],
+        default="dev",
+        help="dev (default), held-out (final runs only), or all.",
+    )
     p.add_argument("--out", help="Output directory (default: runs/<timestamp>).")
     p.add_argument("--max-budget-usd", type=float, help="Override the per-run budget.")
     p.add_argument("--live", action="store_true", help="Make real API calls (costs money).")
@@ -200,7 +205,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--repo", default=str(DEFAULT_TARGET))
     p.add_argument("--reps", type=int, default=3)
     p.add_argument("--limit", type=int)
-    p.add_argument("--include-held-out", action="store_true")
+    p.add_argument(
+        "--split",
+        choices=["dev", "held-out", "all"],
+        default="dev",
+        help="dev (default), held-out (final runs only), or all.",
+    )
     p.add_argument("--model", choices=["claude-haiku-5-5", "claude-sonnet-5-5"])
     p.add_argument("--max-budget-usd", type=float, help="Override the per-run budget.")
     p.add_argument("--live", action="store_true", help="Make real API calls (costs money).")
