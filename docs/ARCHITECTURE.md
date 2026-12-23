@@ -62,6 +62,15 @@ Source: DECISIONS.md, "Overlap with existing Anthropic material".
 - Tracing products show what happened in a run. The doctor adds the diagnosis (which
   pattern, how much it cost, what to change) and the before-and-after check.
 
+- Cookbook check (anthropics/claude-cookbooks at 6456e20, read 2026-12-23):
+  `claude_agent_sdk/02_The_observability_agent.ipynb` connects an agent to the Git and
+  GitHub MCP servers so it can monitor GitHub Actions and explain CI failures. "Observability"
+  there means the agent observes a software system; it does not record or diagnose the
+  agent's own runs. `05_Building_a_session_browser.ipynb` lists, reads, tags and forks the
+  SDK's stored session transcripts for a UI; it is a possible input source for the doctor
+  (instead of our recorder) but does no analysis. The shared `agent_visualizer` utilities
+  print activity live. No overlap with pattern detection or fix verification found.
+
 The two approaches are complementary: an audit of the code can find a missing `max_turns`
 before any run; the doctor can find that a tool description causes repeated identical
 calls, which is only visible in runs.
