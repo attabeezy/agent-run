@@ -50,3 +50,16 @@ def test_report_shows_deduplicated_total(tmp_path):
     analyse(FIX / "d2_retry.jsonl", tmp_path)  # D2 and D6 cite the same turns
     md = (tmp_path / "report.md").read_text()
     assert "deduplicated by turn" in md and "lower bound" not in md.split("## Runs")[0]
+
+
+def test_cli_errors_cleanly_on_missing_dirs(tmp_path, capsys):
+    assert main(["compare", str(tmp_path / "nope"), str(tmp_path / "nada")]) == 2
+    assert main(["analyse", str(tmp_path / "nope")]) == 2
+    assert "error:" in capsys.readouterr().err
+
+
+def test_analyse_default_out_is_not_the_input(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert main(["analyse", str(FIX / "clean.jsonl")]) == 0
+    assert (tmp_path / "doctor-out" / "clean" / "report.md").exists()
+    assert not (FIX / "report.md").exists()

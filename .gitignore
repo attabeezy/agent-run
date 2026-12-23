@@ -12,3 +12,4 @@ runs/
 _subjects/
 ledger.draft.csv
 *.raw.jsonl
+doctor-out/
