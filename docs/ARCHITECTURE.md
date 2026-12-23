@@ -1,7 +1,7 @@
 # Architecture (draft)
 
-Status: offline core built (recorder, normalizer, six rule detectors, report). Model
-reviewer, eval runner, compare and Skill are not built. No live run has been made.
+Status: recorder, normalizer, six rule detectors, report, eval runner and compare built.
+One live probe (5 Haiku runs, results/probe-5). Model reviewer and Skill not built.
 
 ## Pipeline
 
@@ -17,6 +17,8 @@ reviewer, eval runner, compare and Skill are not built. No live run has been mad
 | `detectors.py` | `Trace` | list of `Finding` | none, deterministic |
 | `report.py` | traces | `report.md` ranked by estimated waste, `findings.json` | none |
 | `live.py` | agent config + tasks | traces, grade lines, one ledger row per batch | yes, only with `--live` |
+| `results.py` | a run directory | `results/<study>/` JSON, .md table, redacted raw traces | none |
+| `compare.py` | two run directories | `compare.md`, `compare.json` (per arm, per task) | none |
 | `estimate.py` | system prompt + tool schemas | per-run cost estimate | none |
 
 ## Decisions
@@ -30,6 +32,12 @@ reviewer, eval runner, compare and Skill are not built. No live run has been mad
   equals `ResultMessage.usage` on a fixture and that a naive sum does not.
 - **Turns.** Turn N is the N-th unique assistant `message_id`. A tool result takes the turn
   of the call that produced it, so one turn number points at both.
+- **Output tokens.** Measured on real runs: per-message `output_tokens` is a streaming
+  snapshot, so per-turn output is rescaled to `ResultMessage.usage.output_tokens`. Billed
+  totals come from `model_usage`, which includes about 1,240 input tokens per run that
+  `usage` omits.
+- **Failed runs are listed apart from waste.** D9 counts the whole run, so it would always
+  top a waste ranking; the report gives it its own section.
 - **Waste estimates are lower bounds.** Tool results are counted at 4 characters per token.
   A wasted result is counted once, though it is re-read on every later turn. Each finding
   states its method. D9 counts the whole run, since the run produced no usable answer.
@@ -77,5 +85,5 @@ calls, which is only visible in runs.
 
 ## Not built yet
 
-Model reviewer (`review.py`), eval runner and `compare.py`, the Skill, detectors D4, D7,
+Model reviewer (`review.py`), the Skill, detectors D4, D7,
 D8 and D10, and the second test agent.
