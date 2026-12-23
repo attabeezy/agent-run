@@ -164,3 +164,18 @@ def test_d9_counts_all_billed_tokens():
     }
     (f,) = detect_d9(_d9_trace("ANSWER: 5", model_usage=mu))
     assert f.estimated_wasted_tokens == 1240 + 300 + 4000 + 2000
+
+
+def test_parallel_identical_calls_are_not_repeats_or_retries():
+    from fixtures.traces import READ_A, Call, Turn, build
+
+    from doctor.normalize import normalize
+
+    err = Call("read_file", {"path": "x.py"}, "Error.", is_error=True)
+    tr = normalize(build("par", [Turn([READ_A, READ_A]), Turn([err, err]), Turn(text="1")]))
+    assert detect_d1(tr) == [] and detect_d2(tr) == []
+
+
+def test_d6_limit_evidence_names_turn_units():
+    (f,) = detect_d6(t("d6_limit"))
+    assert "SDK num_turns 8 of max_turns 8" in f.evidence[0] and "model turns" in f.evidence[0]

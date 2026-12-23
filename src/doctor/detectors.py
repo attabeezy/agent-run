@@ -128,7 +128,8 @@ def detect_d1(trace: Trace) -> list[Finding]:
 
     No state change means every repeat returned the same result hash as the first call.
     A repeat whose result differs is treated as a legitimate re-check of changed state.
-    Calls whose earlier copy errored are left to D2 (retry without change).
+    Calls whose earlier copy errored are left to D2 (retry without change). Copies issued in
+    the same model turn as the first call (parallel tool use) are not counted as repeats.
     Waste: call_cost of every repeat after the first.
     """
     groups: dict[tuple[str | None, str | None], list[Step]] = {}
@@ -143,6 +144,8 @@ def detect_d1(trace: Trace) -> list[Finding]:
             continue
         repeats = []
         for c in calls[1:]:
+            if c.turn == calls[0].turn:
+                continue  # issued in parallel with the first call, before its result was seen
             r = trace.result_for(c)
             if r is not None and not r.is_error and r.result_sha256 == first_res.result_sha256:
                 repeats.append(c)
@@ -191,8 +194,8 @@ def detect_d2(trace: Trace) -> list[Finding]:
         chain = [call]
         cur = call
         for nxt in calls[i + 1 :]:
-            if nxt.tool_name != cur.tool_name:
-                continue
+            if nxt.tool_name != cur.tool_name or nxt.turn == cur.turn:
+                continue  # a call in the same turn was issued before the error was seen
             if nxt.args_hash != cur.args_hash:
                 break
             chain.append(nxt)
@@ -380,8 +383,9 @@ def detect_d6(trace: Trace) -> list[Finding]:
                 severity=severity_for(waste),
                 turns=sorted({c.turn for c in tail}),
                 evidence=[
-                    f"run ended with {trace.run.result_subtype} after {trace.run.num_turns} "
-                    f"turns (max_turns {trace.run.max_turns})"
+                    f"run ended with {trace.run.result_subtype}: SDK num_turns "
+                    f"{trace.run.num_turns} of max_turns {trace.run.max_turns}; turn numbers "
+                    "below are model turns in this trace (one per API message_id)"
                 ]
                 + [_describe(c) for c in tail],
                 estimated_wasted_tokens=waste,

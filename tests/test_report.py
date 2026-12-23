@@ -33,3 +33,20 @@ def test_cli_analyse(tmp_path, capsys):
     assert main(["analyse", str(FIX / "d3_oversized.jsonl"), "--out", str(tmp_path)]) == 0
     assert "D3" in capsys.readouterr().out
     assert (tmp_path / "report.md").exists()
+
+
+def test_dedup_waste_counts_overlapping_turns_once():
+    from doctor.report import dedup_waste
+
+    f = [
+        {"run_id": "r", "turns": [1, 2], "estimated_wasted_tokens": 100},
+        {"run_id": "r", "turns": [2], "estimated_wasted_tokens": 80},
+        {"run_id": "s", "turns": [2], "estimated_wasted_tokens": 10},
+    ]
+    assert dedup_waste(f) == 50 + 80 + 10
+
+
+def test_report_shows_deduplicated_total(tmp_path):
+    analyse(FIX / "d2_retry.jsonl", tmp_path)  # D2 and D6 cite the same turns
+    md = (tmp_path / "report.md").read_text()
+    assert "deduplicated by turn" in md and "lower bound" not in md.split("## Runs")[0]

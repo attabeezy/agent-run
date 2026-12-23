@@ -79,6 +79,20 @@ def _fmt(n: float | int | None) -> str:
     return f"{n:,}"
 
 
+def dedup_waste(findings: list[dict[str, Any]]) -> int:
+    """Waste with overlaps removed: each finding's estimate is spread evenly over its turns,
+    and each (run, turn) counts only the largest share among findings citing it."""
+    best: dict[tuple[str, int], float] = {}
+    for f in findings:
+        if not f["turns"]:
+            continue
+        share = f["estimated_wasted_tokens"] / len(f["turns"])
+        for t in f["turns"]:
+            key = (f["run_id"], t)
+            best[key] = max(best.get(key, 0.0), share)
+    return round(sum(best.values()))
+
+
 def _finding_md(i: int, f: dict[str, Any], label: str) -> list[str]:
     turns = ", ".join(str(t) for t in f["turns"])
     return [
@@ -114,14 +128,15 @@ def render_markdown(payload: dict[str, Any]) -> str:
     waste = [f for f in findings if f["detector"] not in OUTCOME_DETECTORS]
     runs = payload["runs"]
     total = sum(f["estimated_wasted_tokens"] for f in waste)
+    dedup = dedup_waste(waste)
     out = ["# Agent run doctor report", ""]
     if payload["fixture"]:
         out += [f"> {FIXTURE_LABEL}", ""]
     out += [
         f"Source: `{payload['source']}`. Runs: {len(runs)}. Findings: {len(findings)} "
-        f"({len(outcome)} failed-run, {len(waste)} waste). Estimated wasted tokens: {total:,} "
-        "(sum of waste findings; they can overlap, and each estimate is a lower bound, see "
-        "method per finding).",
+        f"({len(outcome)} failed-run, {len(waste)} waste). Estimated wasted tokens: "
+        f"{dedup:,} deduplicated by turn ({total:,} if overlapping findings are summed). "
+        "Each finding's estimate and method are listed below.",
         "",
         "## Runs",
         "",
