@@ -107,6 +107,27 @@ def cmd_compare(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_score_faults(args: argparse.Namespace) -> int:
+    from doctor.faultscore import write_scores
+    from doctor.results import git_commit
+
+    payload = write_scores(
+        Path(args.faults_root),
+        Path(args.clean),
+        Path(args.labels),
+        Path(args.out),
+        git_commit=git_commit(),
+    )
+    s = payload["summary"]
+    print(
+        f"recall {s['recall_runs']}; faults detected {s['faults_detected']}; "
+        f"precision {s['precision']} (lenient {s['precision_lenient']}); "
+        f"false alarms per clean run {payload['clean']['false_alarms_per_clean_run']}"
+    )
+    print(f"Wrote {args.out}")
+    return 0
+
+
 def cmd_estimate(args: argparse.Namespace) -> int:
     from doctor.estimate import Assumptions, estimate, render
     from doctor.live import _import_repo_modules
@@ -187,6 +208,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("revised")
     p.add_argument("--out", help="Output directory (default: the revised directory).")
     p.set_defaults(func=cmd_compare)
+
+    p = sub.add_parser("score-faults", help="Precision and recall against planted faults.")
+    p.add_argument("--faults-root", default="runs/fault-study")
+    p.add_argument("--clean", default="runs/baseline-sweep/baseline")
+    p.add_argument("--labels", default="evals/faults")
+    p.add_argument("--out", default="results/fault-study")
+    p.set_defaults(func=cmd_score_faults)
 
     p = sub.add_parser("results", help="Write a results/ study file from recorded traces.")
     p.add_argument("run_dir")
