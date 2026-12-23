@@ -116,13 +116,14 @@ def make_plan(
     reps: int,
     limit: int | None,
     include_held_out: bool,
+    model: str | None = None,
 ) -> tuple[Plan, Any]:
     if agent != "repo_qa":
         raise ValueError(f"unknown agent {agent!r}; available: repo_qa")
     _import_repo_modules()
     from agents.repo_qa.config import load_config
 
-    cfg = load_config(config_id)
+    cfg = load_config(config_id, model=model)
     tasks = load_tasks(tasks_path, include_held_out=include_held_out)
     if limit:
         tasks = tasks[:limit]
@@ -233,10 +234,11 @@ def record_command(
     ledger: Path | None = None,
     query_fn: Callable[..., Any] | None = None,
     env_file: Path | None = None,
+    model: str | None = None,
 ) -> int:
     import asyncio
 
-    plan, cfg = make_plan(agent, tasks_path, config_id, reps, limit, include_held_out)
+    plan, cfg = make_plan(agent, tasks_path, config_id, reps, limit, include_held_out, model=model)
     ledger = ledger or REPO_ROOT / "ledger.csv"
     spent = ledger_total(ledger)
     print(f"agent={plan.agent} config={plan.config_id} model={plan.model}")

@@ -91,3 +91,12 @@ def test_grader_accepts_reference_answer(task):
 
 def test_extract_answer_takes_last_answer_line():
     assert extract_answer("ANSWER: 1\nmore\n**ANSWER**: `ODL`") == "`ODL`"
+
+
+def test_model_switch_sets_budget():
+    cfg = load_config(model="claude-sonnet-5-5")
+    assert cfg.model == "claude-sonnet-5-5" and cfg.max_budget_usd == 0.10
+    f = load_config("F4_missing_stop_condition", model="claude-sonnet-5-5")
+    assert f.max_budget_usd == 0.10 and f.max_turns == 20
+    with pytest.raises(ValueError):
+        load_config(model="claude-opus-5-5")

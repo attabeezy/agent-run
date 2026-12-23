@@ -19,18 +19,28 @@ from typing import Any
 
 SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules"}
 
+# Versions pinned from the target's uv.lock (ibn-llm @ f425ea5) so test results do not drift.
+PINNED_TEST_DEPS = [
+    "pandas==3.0.3",
+    "numpy==2.5.0",
+    "openpyxl==3.1.5",
+    "et-xmlfile==2.0.0",
+    "python-dateutil==2.9.0.post0",
+    "six==1.17.0",
+    "tzdata==2026.2",
+    "pytest==9.1.1",
+    "iniconfig==2.3.0",
+    "pluggy==1.6.0",
+    "packaging==26.2",
+    "pygments==2.20.0",
+]
 DEFAULT_TEST_COMMAND = [
     "uv",
     "run",
     "--python",
     "3.12",
     "--no-project",
-    "--with",
-    "pytest",
-    "--with",
-    "pandas",
-    "--with",
-    "openpyxl",
+    *[arg for dep in PINNED_TEST_DEPS for arg in ("--with", dep)],
     "python",
     "-m",
     "pytest",

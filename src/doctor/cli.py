@@ -69,6 +69,7 @@ def cmd_record(args: argparse.Namespace) -> int:
         limit=args.limit,
         include_held_out=args.include_held_out,
         out=args.out,
+        model=args.model,
     )
 
 
@@ -118,6 +119,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--repo", default=str(DEFAULT_TARGET), help="Target repository checkout.")
     p.add_argument("--config", default="baseline", help="baseline or a fault id in evals/faults.")
     p.add_argument("--reps", type=int, default=1)
+    p.add_argument(
+        "--model",
+        choices=["claude-haiku-5-5", "claude-sonnet-5-5"],
+        help="Default claude-haiku-5-5; sets the per-run budget for the model.",
+    )
     p.add_argument("--limit", type=int, help="Only the first N tasks.")
     p.add_argument("--include-held-out", action="store_true", help="Final runs only.")
     p.add_argument("--out", help="Output directory (default: runs/<timestamp>).")

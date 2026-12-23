@@ -79,3 +79,24 @@ def test_live_refuses_over_cap(tmp_path, monkeypatch):
         "repo_qa", TASKS, live=True, repo=str(tmp_path), ledger=ledger, query_fn=fake_query
     )
     assert rc == 2
+
+
+def test_dry_run_sonnet_budget(tmp_path, capsys):
+    rc = main(
+        [
+            "record",
+            "--agent",
+            "repo_qa",
+            "--tasks",
+            TASKS,
+            "--repo",
+            str(tmp_path),
+            "--model",
+            "claude-sonnet-5-5",
+            "--limit",
+            "5",
+        ]
+    )
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "model=claude-sonnet-5-5" in out and "5 x max_budget_usd 0.1 = $0.50" in out

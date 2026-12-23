@@ -21,6 +21,10 @@ from agents.repo_qa.tools import (
 )
 
 SERVER = "repo"
+# Per-run max_budget_usd by model. Haiku: measured mean $0.0008, max $0.0013 per baseline run
+# (results/probe-5). Sonnet: projected 20x Haiku, mean $0.016, max $0.026; 0.10 leaves ~4x
+# headroom over the projected max (docs/COST_ESTIMATE.md).
+MODEL_BUDGETS = {"claude-haiku-5-5": 0.05, "claude-sonnet-5-5": 0.10}
 TOOL_NAMES = ["list_files", "read_file", "search", "run_tests"]
 FAULTS_DIR = Path(__file__).resolve().parents[2] / "evals" / "faults"
 
@@ -106,8 +110,15 @@ def apply_fault(base: AgentConfig, fault: dict[str, Any]) -> AgentConfig:
     return cfg
 
 
-def load_config(config_id: str = "baseline", faults_dir: Path = FAULTS_DIR) -> AgentConfig:
+def load_config(
+    config_id: str = "baseline", faults_dir: Path = FAULTS_DIR, model: str | None = None
+) -> AgentConfig:
+    """Baseline or a fault variant; `model` switches model and its per-run budget."""
     base = AgentConfig()
+    if model:
+        if model not in MODEL_BUDGETS:
+            raise ValueError(f"no budget set for model {model!r}; known: {sorted(MODEL_BUDGETS)}")
+        base = replace(base, model=model, max_budget_usd=MODEL_BUDGETS[model])
     if config_id == "baseline":
         return base
     return apply_fault(base, load_fault(config_id, faults_dir))
