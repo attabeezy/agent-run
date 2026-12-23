@@ -1,0 +1,132 @@
+"""Each detector against hand-written positive and negative FIXTURE traces."""
+
+import json
+from pathlib import Path
+
+import pytest
+from fixtures.make_fixtures import render
+from fixtures.traces import ALL
+
+from doctor.detectors import (
+    D3_MAX_RESULT_CHARS,
+    detect_d1,
+    detect_d2,
+    detect_d3,
+    detect_d5,
+    detect_d6,
+    detect_d9,
+    run_detectors,
+)
+from doctor.normalize import load_trace
+
+FIX = Path(__file__).parent / "fixtures" / "traces"
+
+
+def t(name):
+    return load_trace(FIX / f"{name}.jsonl")
+
+
+def test_committed_fixtures_match_builder():
+    for name, fn in ALL.items():
+        assert (FIX / f"{name}.jsonl").read_text() == render(fn()), name
+
+
+def test_clean_run_has_no_findings():
+    assert run_detectors(t("clean")) == []
+
+
+def test_d1_positive():
+    (f,) = detect_d1(t("d1_repeat"))
+    assert f.turns == [1, 3, 4]
+    assert f.data["repeats"] == 2
+    # two repeats: 100 output tokens each (1 call per turn) + 22 chars // 4 = 5 tokens each
+    assert f.estimated_wasted_tokens == 2 * (100 + 5)
+    assert f.evidence and f.suggested_change
+
+
+@pytest.mark.parametrize("name", ["clean", "d1_state_change", "d2_retry", "d6_exploration"])
+def test_d1_negative(name):
+    assert detect_d1(t(name)) == []
+
+
+def test_d2_positive():
+    (f,) = detect_d2(t("d2_retry"))
+    assert f.turns == [1, 2, 3]
+    assert f.data["retries"] == 2
+    assert "Error." in f.evidence[0]
+
+
+@pytest.mark.parametrize("name", ["clean", "d2_fixed", "d5_invalid_args"])
+def test_d2_negative(name):
+    assert detect_d2(t(name)) == []
+
+
+def test_d3_positive():
+    (f,) = detect_d3(t("d3_oversized"))
+    assert f.turns == [1]
+    assert f.estimated_wasted_tokens == (80_000 - D3_MAX_RESULT_CHARS) // 4
+    assert f.severity == "high"
+
+
+def test_d3_negative_and_threshold():
+    assert detect_d3(t("clean")) == []  # 15,000-char result is under the threshold
+    assert len(detect_d3(t("clean"), max_chars=10_000)) == 1
+
+
+def test_d5_positive():
+    (f,) = detect_d5(t("d5_invalid_args"))
+    assert f.turns == [1, 2]
+    assert f.data["invalid_calls"] == 2
+
+
+@pytest.mark.parametrize("name", ["clean", "d2_fixed", "d2_retry"])
+def test_d5_negative(name):
+    assert detect_d5(t(name)) == []
+
+
+def test_d6_cycle_positive():
+    (f,) = detect_d6(t("d6_loop"))
+    assert f.confidence == "high"
+    assert f.data == {"period": 2, "repeats": 3}
+    assert f.turns == [1, 2, 3, 4, 5, 6]
+
+
+def test_d6_limit_positive():
+    (f,) = detect_d6(t("d6_limit"))
+    assert f.confidence == "medium"
+    assert "error_max_turns" in f.evidence[0]
+    assert len(f.turns) == 6
+
+
+@pytest.mark.parametrize("name", ["clean", "d6_exploration", "d1_repeat"])
+def test_d6_negative(name):
+    assert detect_d6(t(name)) == []
+
+
+def test_d6_subsumes_d1_in_run_detectors():
+    found = {f.detector for f in run_detectors(t("d6_loop"))}
+    assert "D6" in found and "D1" not in found
+
+
+def test_d9_positive():
+    (f,) = detect_d9(t("d9_premature"))
+    assert f.severity == "high"
+    assert "42" in f.evidence[0]
+    assert f.estimated_wasted_tokens == 2000 + 200
+
+
+@pytest.mark.parametrize("name", ["clean", "d9_honest_fail", "d1_repeat"])
+def test_d9_negative(name):
+    # clean passes, honest_fail hedges, d1_repeat is ungraded
+    assert detect_d9(t(name)) == []
+
+
+def test_findings_are_json_serialisable():
+    for name in ALL:
+        for f in run_detectors(t(name)):
+            json.dumps(f.to_dict())
+
+
+def test_demo_fixture_shows_several_patterns():
+    found = {f.detector for f in run_detectors(t("demo"))}
+    assert found == {"D1", "D2", "D3", "D5", "D9"}
