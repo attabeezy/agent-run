@@ -1,0 +1,164 @@
+{
+  "study": "probe-5",
+  "name": "baseline-haiku",
+  "script": "doctor results probe-5 --study probe-5 --name baseline-haiku",
+  "git_commit": "77d186a",
+  "date": "2026-12-23",
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "provider": "anthropic",
+  "n_tasks": 5,
+  "n_runs_per_task": 1,
+  "arms": [
+    "baseline"
+  ],
+  "frozen": false,
+  "held_out": false,
+  "cost_usd": 0.003974,
+  "rows": [
+    {
+      "run_id": "t01-baseline-0",
+      "task_id": "t01",
+      "config_id": "baseline",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 5473,
+      "cost_usd": 0.000960865,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 296,
+        "cache_read_input_tokens": 4339,
+        "cache_creation_input_tokens": 5055
+      },
+      "billed_usage": {
+        "input_tokens": 1246,
+        "output_tokens": 322,
+        "cache_read_input_tokens": 4339,
+        "cache_creation_input_tokens": 5055
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t03-baseline-0",
+      "task_id": "t03",
+      "config_id": "baseline",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 4464,
+      "cost_usd": 0.000723275,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 266,
+        "cache_read_input_tokens": 5150,
+        "cache_creation_input_tokens": 3219
+      },
+      "billed_usage": {
+        "input_tokens": 1244,
+        "output_tokens": 290,
+        "cache_read_input_tokens": 5150,
+        "cache_creation_input_tokens": 3219
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t04-baseline-0",
+      "task_id": "t04",
+      "config_id": "baseline",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 6136,
+      "cost_usd": 0.0006427550000000001,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 510,
+        "cache_read_input_tokens": 5573,
+        "cache_creation_input_tokens": 1561
+      },
+      "billed_usage": {
+        "input_tokens": 1234,
+        "output_tokens": 537,
+        "cache_read_input_tokens": 5573,
+        "cache_creation_input_tokens": 1561
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t05-baseline-0",
+      "task_id": "t05",
+      "config_id": "baseline",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 9532,
+      "cost_usd": 0.001313865,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 731,
+        "cache_read_input_tokens": 10819,
+        "cache_creation_input_tokens": 5631
+      },
+      "billed_usage": {
+        "input_tokens": 1253,
+        "output_tokens": 753,
+        "cache_read_input_tokens": 10819,
+        "cache_creation_input_tokens": 5631
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t07-baseline-0",
+      "task_id": "t07",
+      "config_id": "baseline",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 4137,
+      "cost_usd": 0.000332815,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 156,
+        "cache_read_input_tokens": 3144,
+        "cache_creation_input_tokens": 699
+      },
+      "billed_usage": {
+        "input_tokens": 1230,
+        "output_tokens": 182,
+        "cache_read_input_tokens": 3144,
+        "cache_creation_input_tokens": 699
+      },
+      "findings": []
+    }
+  ],
+  "summary": {
+    "runs": 5,
+    "passes": 5,
+    "pass": "5 of 5",
+    "cost_total_usd": 0.003974,
+    "cost_mean_usd": 0.000795,
+    "cost_max_usd": 0.001314,
+    "turns_median": 3,
+    "turns_max": 4,
+    "latency_ms_median": 5473,
+    "latency_ms_max": 9532,
+    "runs_with_findings": 0
+  }
+}

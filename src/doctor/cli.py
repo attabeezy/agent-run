@@ -12,7 +12,12 @@ DESCRIPTION = (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEMO_TRACE = REPO_ROOT / "tests" / "fixtures" / "traces" / "demo.jsonl"
+DEMO_FIXTURE = "tests/fixtures/traces/demo.jsonl"
+DEMO_RECORDED = "results/probe-5/raw/t05-baseline-0.jsonl"
+RECORDED_LABEL = (
+    "RECORDED: a real repo_qa run on claude-haiku-5-5 (2026-12-23, task t05, redacted), "
+    "from results/probe-5/. Use --fixture for a hand-written trace that shows findings."
+)
 
 
 def _summary(payload: dict, out: Path) -> None:
@@ -41,8 +46,9 @@ def cmd_demo(args: argparse.Namespace) -> int:
     from doctor.report import FIXTURE_LABEL, analyse
 
     out = Path(args.out) if args.out else Path(tempfile.mkdtemp(prefix="doctor-demo-"))
-    print(FIXTURE_LABEL)
-    payload = analyse(DEMO_TRACE, out, fixture=True, source="tests/fixtures/traces/demo.jsonl")
+    rel = DEMO_FIXTURE if args.fixture else DEMO_RECORDED
+    print(FIXTURE_LABEL if args.fixture else RECORDED_LABEL)
+    payload = analyse(REPO_ROOT / rel, out, fixture=args.fixture, source=rel)
     _summary(payload, out)
     return 0
 
@@ -101,8 +107,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", help="Output directory (default: the run directory).")
     p.set_defaults(func=cmd_analyse)
 
-    p = sub.add_parser("demo", help="Analyse the bundled FIXTURE trace offline (no API key).")
+    p = sub.add_parser("demo", help="Analyse a bundled recorded trace offline (no API key).")
     p.add_argument("--out", help="Output directory (default: a new temp directory).")
+    p.add_argument("--fixture", action="store_true", help="Use the hand-written FIXTURE trace.")
     p.set_defaults(func=cmd_demo)
 
     p = sub.add_parser("record", help="Run an agent over tasks and record traces (dry run).")

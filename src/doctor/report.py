@@ -16,7 +16,7 @@ from doctor.record import redact_text
 SEVERITY_RANK = {"high": 0, "medium": 1, "low": 2}
 FIXTURE_LABEL = (
     "FIXTURE: this report analyses a hand-written trace from tests/fixtures/, "
-    "not a recorded agent run. It will be replaced by a real recorded trace."
+    "not a recorded agent run."
 )
 
 
