@@ -70,7 +70,38 @@ def cmd_record(args: argparse.Namespace) -> int:
         include_held_out=args.include_held_out,
         out=args.out,
         model=args.model,
+        max_budget_usd=args.max_budget_usd,
     )
+
+
+def cmd_eval(args: argparse.Namespace) -> int:
+    from doctor.live import eval_command
+
+    return eval_command(
+        args.agent,
+        args.tasks,
+        [c.strip() for c in args.configs.split(",") if c.strip()],
+        study=args.study,
+        live=args.live,
+        repo=args.repo,
+        reps=args.reps,
+        limit=args.limit,
+        include_held_out=args.include_held_out,
+        model=args.model,
+        max_budget_usd=args.max_budget_usd,
+    )
+
+
+def cmd_compare(args: argparse.Namespace) -> int:
+    from doctor.compare import compare
+
+    out = Path(args.out) if args.out else Path(args.revised)
+    payload = compare(args.baseline, args.revised, out)
+    a, b = payload["a"], payload["b"]
+    print(f"{payload['label_a']}: pass {a['passes']} of {a['graded']}, ${a['cost_total_usd']:.6f}")
+    print(f"{payload['label_b']}: pass {b['passes']} of {b['graded']}, ${b['cost_total_usd']:.6f}")
+    print(f"Wrote {out / 'compare.md'} and {out / 'compare.json'}")
+    return 0
 
 
 def cmd_estimate(args: argparse.Namespace) -> int:
@@ -127,8 +158,29 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--limit", type=int, help="Only the first N tasks.")
     p.add_argument("--include-held-out", action="store_true", help="Final runs only.")
     p.add_argument("--out", help="Output directory (default: runs/<timestamp>).")
+    p.add_argument("--max-budget-usd", type=float, help="Override the per-run budget.")
     p.add_argument("--live", action="store_true", help="Make real API calls (costs money).")
     p.set_defaults(func=cmd_record)
+
+    p = sub.add_parser("eval", help="Eval runner: record configs over the task suite (dry run).")
+    p.add_argument("--agent", default="repo_qa", choices=["repo_qa"])
+    p.add_argument("--tasks", default="evals/tasks.jsonl")
+    p.add_argument("--configs", default="baseline", help="Comma list: baseline,F2_...")
+    p.add_argument("--study", required=True)
+    p.add_argument("--repo", default=str(DEFAULT_TARGET))
+    p.add_argument("--reps", type=int, default=3)
+    p.add_argument("--limit", type=int)
+    p.add_argument("--include-held-out", action="store_true")
+    p.add_argument("--model", choices=["claude-haiku-5-5", "claude-sonnet-5-5"])
+    p.add_argument("--max-budget-usd", type=float, help="Override the per-run budget.")
+    p.add_argument("--live", action="store_true", help="Make real API calls (costs money).")
+    p.set_defaults(func=cmd_eval)
+
+    p = sub.add_parser("compare", help="Compare baseline and revised run directories.")
+    p.add_argument("baseline")
+    p.add_argument("revised")
+    p.add_argument("--out", help="Output directory (default: the revised directory).")
+    p.set_defaults(func=cmd_compare)
 
     p = sub.add_parser("results", help="Write a results/ study file from recorded traces.")
     p.add_argument("run_dir")

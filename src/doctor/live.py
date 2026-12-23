@@ -117,6 +117,7 @@ def make_plan(
     limit: int | None,
     include_held_out: bool,
     model: str | None = None,
+    max_budget_usd: float | None = None,
 ) -> tuple[Plan, Any]:
     if agent != "repo_qa":
         raise ValueError(f"unknown agent {agent!r}; available: repo_qa")
@@ -124,6 +125,10 @@ def make_plan(
     from agents.repo_qa.config import load_config
 
     cfg = load_config(config_id, model=model)
+    if max_budget_usd is not None:
+        if not 0 < max_budget_usd <= 1:
+            raise ValueError("max_budget_usd must be in (0, 1]")
+        cfg.max_budget_usd = max_budget_usd
     tasks = load_tasks(tasks_path, include_held_out=include_held_out)
     if limit:
         tasks = tasks[:limit]
@@ -235,6 +240,7 @@ def record_command(
     query_fn: Callable[..., Any] | None = None,
     env_file: Path | None = None,
     model: str | None = None,
+    max_budget_usd: float | None = None,
 ) -> int:
     import asyncio
 
@@ -287,4 +293,82 @@ def record_command(
     )
     passed = sum(1 for r in rows if r["passed"])
     print(f"recorded {len(rows)} runs to {out_dir}; graded pass {passed} of {len(rows)}")
+    return 0
+
+
+def eval_command(
+    agent: str,
+    tasks_path: str,
+    configs: list[str],
+    *,
+    study: str,
+    live: bool,
+    repo: str,
+    reps: int = 3,
+    limit: int | None = None,
+    include_held_out: bool = False,
+    model: str | None = None,
+    ledger: Path | None = None,
+    query_fn: Callable[..., Any] | None = None,
+    env_file: Path | None = None,
+    runs_root: Path | None = None,
+    results_root: Path | None = None,
+    max_budget_usd: float | None = None,
+) -> int:
+    """Eval runner: record every config over the task suite, then write one study per config.
+
+    The combined worst case (sum over configs of runs x max_budget_usd) is checked against
+    the cap before the first run, so a sweep is not left half done by the guard.
+    """
+    plans = [
+        make_plan(
+            agent,
+            tasks_path,
+            c,
+            reps,
+            limit,
+            include_held_out,
+            model=model,
+            max_budget_usd=max_budget_usd,
+        )[0]
+        for c in configs
+    ]
+    ledger = ledger or REPO_ROOT / "ledger.csv"
+    worst = sum(p.max_spend for p in plans)
+    spent = ledger_total(ledger)
+    print(
+        f"eval study={study} configs={','.join(configs)} runs={sum(p.runs for p in plans)} "
+        f"worst case ${worst:.2f}; ledger ${spent:.6f} of ${LEDGER_CAP_USD:.2f}"
+    )
+    if not live:
+        for p in plans:
+            print(f"  {p.config_id}: {p.runs} runs, model {p.model}, worst ${p.max_spend:.2f}")
+        print("dry run: no API calls made. Add --live to run (costs money).")
+        return 0
+    if spent + worst > LEDGER_CAP_USD:
+        print("refusing: the sweep's worst case would exceed the project cap", file=sys.stderr)
+        return 2
+    from doctor.results import write_study
+
+    runs_root = runs_root or REPO_ROOT / "runs"
+    for c in configs:
+        out = runs_root / study / c
+        rc = record_command(
+            agent,
+            tasks_path,
+            live=True,
+            repo=repo,
+            config_id=c,
+            reps=reps,
+            limit=limit,
+            include_held_out=include_held_out,
+            out=str(out),
+            ledger=ledger,
+            query_fn=query_fn,
+            env_file=env_file,
+            model=model,
+        )
+        if rc != 0:
+            return rc
+        write_study(out, study, c, held_out=include_held_out, out_root=results_root)
     return 0
