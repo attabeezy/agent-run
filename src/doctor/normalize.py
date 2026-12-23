@@ -116,6 +116,30 @@ def outcome_for(result: dict[str, Any] | None, grade: dict[str, Any] | None) -> 
     return "ungraded"
 
 
+def reconcile_output_tokens(model_steps: list[Step], result_output: int) -> None:
+    """Make per-turn output tokens add up to ResultMessage.usage.output_tokens.
+
+    Measured on real runs (2026-12-23, results/probe-5): AssistantMessage.usage carries
+    input and cache figures that match ResultMessage exactly once deduped per message_id,
+    but its output_tokens is an early streaming snapshot (for example 60 summed vs 296 in
+    the result). So per-turn output is rescaled in proportion to the snapshots, or split
+    evenly when the snapshots are all zero. Input and cache figures are left as reported.
+    """
+    seen = sum(s.output_tokens for s in model_steps)
+    if not model_steps or result_output <= seen:
+        return
+    if seen == 0:
+        share = [1] * len(model_steps)
+        seen = len(model_steps)
+    else:
+        share = [s.output_tokens for s in model_steps]
+    assigned = 0
+    for s, w in zip(model_steps, share, strict=True):
+        s.output_tokens = result_output * w // seen
+        assigned += s.output_tokens
+    model_steps[-1].output_tokens += result_output - assigned
+
+
 def normalize(lines: list[dict[str, Any]], path: str | None = None) -> Trace:
     if not lines:
         raise ValueError("empty trace")
@@ -206,6 +230,7 @@ def normalize(lines: list[dict[str, Any]], path: str | None = None) -> Trace:
     if result and result.get("usage"):
         for k in USAGE_KEYS:
             usage[k] = int(result["usage"].get(k) or 0)
+        reconcile_output_tokens(list(model_steps.values()), usage["output_tokens"])
     else:
         for s in model_steps.values():
             usage["input_tokens"] += s.input_tokens

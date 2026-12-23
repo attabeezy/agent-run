@@ -71,3 +71,16 @@ def test_tool_result_takes_call_turn():
 def test_load_directory():
     traces = load_traces(FIX)
     assert len(traces) == len(list(FIX.glob("*.jsonl")))
+
+
+def test_output_tokens_reconciled_to_result():
+    """Real SDK output_tokens per message are streaming snapshots; the result is the truth."""
+    lines = build(
+        "x", [Turn([Call("search", {"pattern": "a"}, "r")], out=20), Turn(text="ok", out=10)]
+    )
+    result = next(x for x in lines if x["type"] == "result")
+    result["usage"]["output_tokens"] = 300
+    tr = normalize(lines)
+    outs = [s.output_tokens for s in tr.steps if s.kind == "model"]
+    assert outs == [200, 100]
+    assert tr.run.usage["output_tokens"] == 300

@@ -71,6 +71,26 @@ def append_ledger(path: Path, row: dict[str, Any]) -> None:
         w.writerow({k: row.get(k, "") for k in LEDGER_HEADER})
 
 
+MODEL_USAGE_KEYS = {
+    "input_tokens": "inputTokens",
+    "output_tokens": "outputTokens",
+    "cache_read_input_tokens": "cacheReadInputTokens",
+    "cache_creation_input_tokens": "cacheCreationInputTokens",
+}
+
+
+def billed_usage(result: dict[str, Any]) -> dict[str, int] | None:
+    """Token totals summed over ResultMessage.model_usage (all models).
+
+    Measured 2026-12-23: model_usage (and total_cost_usd) include about 1,240 uncached input
+    tokens per run that ResultMessage.usage does not, so the ledger uses model_usage.
+    """
+    mu = result.get("model_usage")
+    if not mu:
+        return None
+    return {k: sum(int(m.get(v) or 0) for m in mu.values()) for k, v in MODEL_USAGE_KEYS.items()}
+
+
 @dataclass
 class Plan:
     agent: str
@@ -156,7 +176,7 @@ async def record_tasks(
                     run_start=start,
                 )
                 res = summary.result or {}
-                usage = res.get("usage") or summary.usage_from_messages
+                usage = billed_usage(res) or res.get("usage") or summary.usage_from_messages
                 for k in totals:
                     totals[k] += int(usage.get(k) or 0)
                 cost += float(res.get("total_cost_usd") or 0.0)
