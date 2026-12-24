@@ -72,3 +72,17 @@ def test_review_command_dry_and_fake_live(tmp_path, capsys):
     row = (tmp_path / "ledger.csv").read_text().splitlines()[1].split(",")
     assert row[2] == "doctor review" and row[11] == "api_usage_x_price"
     assert float(row[10]) == round(5 * (900 * 0.1 + 150 * 0.5) / 1e6, 6)
+
+
+def test_review_uses_the_runs_own_tool_descriptions():
+    from doctor.review import _tool_descs
+
+    base = _tool_descs("baseline")
+    assert _tool_descs("F1_vague_descriptions")["read_file"] != base["read_file"]
+    assert "fresh=true" in _tool_descs("G1_stale_cache_unless_fresh")["read_file"]
+    assert _tool_descs("no-such-config") == base
+
+
+def test_review_detector_filter(capsys):
+    assert main(["review", str(FIX / "demo.jsonl"), "--detectors", "D2"]) == 0
+    assert "findings to review: 1;" in capsys.readouterr().out

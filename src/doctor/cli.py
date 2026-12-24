@@ -142,7 +142,13 @@ def cmd_score_faults(args: argparse.Namespace) -> int:
 def cmd_review(args: argparse.Namespace) -> int:
     from doctor.review import review_command
 
-    return review_command(args.run_dir, live=args.live, out=args.out, limit=args.limit)
+    return review_command(
+        args.run_dir,
+        live=args.live,
+        out=args.out,
+        limit=args.limit,
+        detectors=args.detectors.split(",") if args.detectors else None,
+    )
 
 
 def cmd_estimate(args: argparse.Namespace) -> int:
@@ -253,6 +259,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("run_dir")
     p.add_argument("--out", help="Output directory (default: doctor-out/<name>-review).")
     p.add_argument("--limit", type=int, help="Review only the top N findings.")
+    p.add_argument("--detectors", help="Comma list: review only these detectors' findings.")
     p.add_argument("--live", action="store_true", help="Make real API calls (costs money).")
     p.set_defaults(func=cmd_review)
 

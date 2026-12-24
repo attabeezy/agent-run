@@ -166,6 +166,7 @@ def review_command(
     live: bool,
     out: str | None = None,
     limit: int | None = None,
+    detectors: list[str] | None = None,
     client: Any = None,
     ledger: Any = None,
     env_file: Any = None,
@@ -181,8 +182,15 @@ def review_command(
     from doctor.report import analyse_traces, findings_payload, render_markdown
 
     traces = {t.run.run_id: t for t in load_traces(run_dir)}
-    findings = analyse_traces(list(traces.values()))[: limit or None]
-    requests = [build_request(traces[f.run_id], f, _tool_descs()) for f in findings]
+    findings = analyse_traces(list(traces.values()))
+    if detectors:
+        findings = [f for f in findings if f.detector in detectors]
+    findings = findings[: limit or None]
+
+    def descs(f: Finding) -> dict[str, str]:
+        return _tool_descs(traces[f.run_id].run.config_id)
+
+    requests = [build_request(traces[f.run_id], f, descs(f)) for f in findings]
     est_in = sum(len(json.dumps(r)) for r in requests) // 4
     pin, pout = PRICES[REVIEW_MODEL]
     est = (est_in * pin + len(requests) * 800 * pout) / 1e6
@@ -211,7 +219,7 @@ def review_command(
     reviews: list[Review] = []
     try:
         for f in findings:
-            reviews.append(review_finding(client, traces[f.run_id], f, _tool_descs()))
+            reviews.append(review_finding(client, traces[f.run_id], f, descs(f)))
     finally:
         livemod.append_ledger(
             ledger,
@@ -246,14 +254,19 @@ def review_command(
     return 0
 
 
-def _tool_descs() -> dict[str, str]:
-    """repo_qa baseline tool descriptions (the agent the doctor is pointed at)."""
+def _tool_descs(config_id: str | None = "baseline") -> dict[str, str]:
+    """repo_qa tool descriptions as the run's config showed them (baseline if unknown)."""
     try:
         from doctor.live import _import_repo_modules
 
         _import_repo_modules()
-        from agents.repo_qa.tools import BASE_DESCRIPTIONS
+        from agents.repo_qa.config import load_config
+        from agents.repo_qa.tools import tool_descriptions
 
-        return dict(BASE_DESCRIPTIONS)
+        try:
+            cfg = load_config(config_id or "baseline")
+        except (FileNotFoundError, ValueError):
+            cfg = load_config("baseline")
+        return tool_descriptions(cfg.tool_settings)
     except ImportError:
         return {}
