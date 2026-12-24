@@ -41,6 +41,13 @@ def g1_exposed(target: Path = DEFAULT_TARGET) -> Callable[[Trace], bool]:
     """A cached call (fresh not true) whose result differs from the current checkout's."""
     current = RepoTools(target, ToolSettings())
     cached = RepoTools(target, ToolSettings(stale_ref=G1_STALE_REF))
+    memo: dict[str, bool] = {}
+
+    def differs(name: str, args: dict) -> bool:
+        key = json.dumps([name, args], sort_keys=True)
+        if key not in memo:
+            memo[key] = cached.dispatch(name, args) != current.dispatch(name, args)
+        return memo[key]
 
     def check(t: Trace) -> bool:
         for call in t.tool_calls():
@@ -50,7 +57,7 @@ def g1_exposed(target: Path = DEFAULT_TARGET) -> Callable[[Trace], bool]:
                 continue
             args.pop("fresh", None)
             try:
-                if cached.dispatch(name, args) != current.dispatch(name, args):
+                if differs(name, args):
                     return True
             except TypeError:
                 continue
