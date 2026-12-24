@@ -1,13 +1,14 @@
 # Architecture (draft)
 
-Status: recorder, normalizer, six rule detectors, report, eval runner and compare built.
-One live probe (5 Haiku runs, results/probe-5). Model reviewer and Skill not built.
+Status: recorder, normalizer, six rule detectors, report, eval runner, compare, fault
+scoring, model reviewer (fake-client tested, not run live) and a draft Skill are built.
+Live: probe-5, baseline sweep, fault study and one D5 check, all on Haiku.
 
 ## Pipeline
 
     claude_agent_sdk.query() --messages--> record.py --JSONL v1--> normalize.py
         --Step/Run--> detectors.py --Finding--> report.py --> report.md, findings.json
-                                          (later) review.py: Claude reads flagged spans only
+                                          review.py: Claude reads flagged spans only
     evals/tasks.jsonl + evals/faults/*.json --> doctor record --> runs/<sweep>/*.jsonl
 
 | Module | Input | Output | Model calls |
@@ -85,5 +86,5 @@ calls, which is only visible in runs.
 
 ## Not built yet
 
-Model reviewer (`review.py`), the Skill, detectors D4, D7,
-D8 and D10, and the second test agent.
+Detectors D4, D7, D8 and D10, a live run of the model reviewer, Skill testing in Claude
+Code, and the second test agent.
