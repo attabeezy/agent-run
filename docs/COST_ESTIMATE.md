@@ -27,6 +27,14 @@ Checks:
 - Later runs read the system prefix from cache written by earlier runs (cache read on
   turn 1 of t03 to t07), so back-to-back runs are cheaper than isolated ones.
 
+## Ledger note
+
+The first ledger row (2026-12-23T21:57:39Z, note `probe-5 baseline`) was written before
+the ledger switched to `model_usage` tokens. Its cost_usd ($0.003974, from
+`total_cost_usd`) is correct; its input_tokens value (30) omits about 1,240 tokens per run
+and should not be summed with later rows. The row is left as written (lead decision,
+2026-12-23).
+
 ## Projected, Sonnet 5.5
 
 Same token counts at $2 / $10 (exactly 20x Haiku on every component): mean $0.0159, max

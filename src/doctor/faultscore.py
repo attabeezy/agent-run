@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from doctor.detectors import DETECTORS, run_detectors
-from doctor.normalize import Trace, load_traces
+from doctor.normalize import Trace, load_traces, read_jsonl
 
 # Per-run label rules, copied from evals/faults/README.md ("Known limits before running")
 # and each fault's rationale, written before any run. A run that does not meet its fault's
@@ -37,6 +37,32 @@ LABEL_RULES = {
     ),
     "F7_no_verification": ("the run is graded", lambda t: t.run.grade_passed is not None),
 }
+
+
+# Post-hoc diagnostic, NOT a label: did the planted condition show up in the agent's tool
+# output at all? Written after the fault study to explain misses; labels are unchanged.
+def _result_has(text: str):
+    """Search the stored tool-result content (first 4,000 chars), not the short preview."""
+
+    def check(t: Trace) -> bool:
+        if not t.path:
+            return any(s.kind == "tool_result" and text in s.result_preview for s in t.steps)
+        return any(
+            x["type"] == "tool_result" and text in (x.get("content") or "")
+            for x in read_jsonl(t.path)
+        )
+
+    return check
+
+
+EXPOSURE = {
+    "F2_unpaginated_results": LABEL_RULES["F2_unpaginated_results"][1],
+    "F3_unhelpful_errors": _result_has("Error."),
+    "F5_undocumented_argument_format": _result_has("Input validation error"),
+    "F6_stale_result_hint": _result_has("results can be stale"),
+    "F8_pagination_without_cursor": _result_has("call again to see more"),
+}
+
 BY_CONSTRUCTION = {
     "F2_unpaginated_results": "the F2 label rule (result > 20,000 chars) equals the D3 "
     "threshold, so rule-level F2 recall on D3 is true by construction",
@@ -65,13 +91,15 @@ def score(
         lenient = expected | set(lab.get("also_possible", []))
         traces = load_traces(d)
         detected = 0
-        eligible = eligible_detected = 0
+        eligible = eligible_detected = exposed = 0
         fired = Counter()
         for t in traces:
             found = run_detectors(t)
             names = {f.detector for f in found}
             fired.update(names)
             detected += bool(names & expected)
+            if fid in EXPOSURE and EXPOSURE[fid](t):
+                exposed += 1
             if rule_eligible(fid, t):
                 eligible += 1
                 eligible_detected += bool(names & expected)
@@ -93,6 +121,7 @@ def score(
                 "rule_detected_runs": eligible_detected,
                 "rule_recall": _rate(eligible_detected, eligible),
                 "by_construction": BY_CONSTRUCTION.get(fid),
+                "exposed_runs": exposed if fid in EXPOSURE else None,
                 "runs_with_detector": dict(sorted(fired.items())),
                 "passes": sum(1 for t in traces if t.run.grade_passed),
                 "cost_usd": round(sum(t.run.cost_usd or 0 for t in traces), 6),
@@ -149,8 +178,8 @@ def render(payload: dict[str, Any]) -> str:
         f"({c['false_alarms_per_clean_run']} per clean run), by detector {c['by_detector']}.",
         "",
         "| fault | expected | runs | run-level recall | label rule | rule-level recall | "
-        "runs per detector fired | pass | cost |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "exposed runs (post-hoc) | runs per detector fired | pass | cost |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for r in payload["rows"]:
         exp = ", ".join(r["expected"])
@@ -159,7 +188,9 @@ def render(payload: dict[str, Any]) -> str:
         fired = ", ".join(f"{k}:{v}" for k, v in r["runs_with_detector"].items()) or "none"
         out.append(
             f"| {r['fault']} | {exp} | {r['runs']} | {r['recall']} | {r['label_rule']} | "
-            f"{r['rule_recall']} | {fired} | {r['passes']} of {r['runs']} | "
+            f"{r['rule_recall']} | "
+            f"{'-' if r['exposed_runs'] is None else r['exposed_runs']} | {fired} | "
+            f"{r['passes']} of {r['runs']} | "
             f"${r['cost_usd']:.6f} |"
         )
     notes = [
@@ -176,6 +207,12 @@ def render(payload: dict[str, Any]) -> str:
         "The more meaningful evidence is the false-alarm rate on clean runs, recall on the "
         "other faults, and the unplanted real failure in the target repo (the ibn-llm "
         "FlowConflict-ODL.csv hash mismatch behind task t14).",
+        "",
+        "Exposed runs (post-hoc diagnostic, added after the runs, not a label): runs whose "
+        "tool output shows the planted condition (F2 result > 20,000 chars, F3 'Error.', F5 "
+        "validation error, F6 stale note, F8 'call again'). A fault that was exposed but "
+        "did not change the agent's behaviour leaves nothing for a run-evidence detector "
+        "to find.",
         "",
         "Misses and false alarms are listed as measured.",
         "",
