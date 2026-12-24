@@ -100,3 +100,18 @@ def test_model_switch_sets_budget():
     assert f.max_budget_usd == 0.10 and f.max_turns == 20
     with pytest.raises(ValueError):
         load_config(model="claude-opus-5-5")
+
+
+def _task(tid):
+    return next(t for t in TASKS if t["id"] == tid)
+
+
+def test_grader_edge_cases():
+    # number: without an ANSWER line, the last line is used, not the first number anywhere
+    assert not grade(_task("t01"), "There are 4 controllers.\nI think 70.")[0]
+    assert grade(_task("t01"), "There are 4 controllers.\n74")[0]
+    # contains_all: extra items fail
+    assert grade(_task("t10"), "ANSWER: eth_dst and eth_src")[0]
+    assert not grade(_task("t10"), "ANSWER: eth_src, eth_dst, in_port")[0]
+    # exact is whitespace-insensitive
+    assert grade(_task("t16"), "ANSWER: >=3.12, <3.13")[0]

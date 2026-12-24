@@ -48,9 +48,20 @@ def _import_repo_modules() -> None:
         sys.path.insert(0, str(REPO_ROOT))
 
 
-def load_tasks(path: str | Path, *, include_held_out: bool = False) -> list[dict[str, Any]]:
+SPLITS = ("dev", "held_out", "all")
+
+
+def load_tasks(path: str | Path, *, split: str = "dev") -> list[dict[str, Any]]:
+    """dev: non-held-out tasks (default). held_out: only the held-out tasks (final runs).
+    all: every task (never labelled held-out in results)."""
+    if split not in SPLITS:
+        raise ValueError(f"split must be one of {SPLITS}")
     tasks = [json.loads(x) for x in Path(path).read_text(encoding="utf-8").splitlines() if x]
-    return tasks if include_held_out else [t for t in tasks if not t.get("held_out")]
+    if split == "dev":
+        return [t for t in tasks if not t.get("held_out")]
+    if split == "held_out":
+        return [t for t in tasks if t.get("held_out")]
+    return tasks
 
 
 def ledger_total(path: Path, provider: str = "anthropic") -> float:
@@ -158,7 +169,7 @@ def make_plan(
     config_id: str,
     reps: int,
     limit: int | None,
-    include_held_out: bool,
+    split: str,
     model: str | None = None,
     max_budget_usd: float | None = None,
 ) -> tuple[Plan, Any]:
@@ -172,7 +183,7 @@ def make_plan(
         if not 0 < max_budget_usd <= 1:
             raise ValueError("max_budget_usd must be in (0, 1]")
         cfg.max_budget_usd = max_budget_usd
-    tasks = load_tasks(tasks_path, include_held_out=include_held_out)
+    tasks = load_tasks(tasks_path, split=split)
     if limit:
         tasks = tasks[:limit]
     return Plan(agent, cfg.config_id, cfg.model, tasks, reps, cfg.max_budget_usd), cfg
@@ -300,7 +311,7 @@ def record_command(
     config_id: str = "baseline",
     reps: int = 1,
     limit: int | None = None,
-    include_held_out: bool = False,
+    split: str = "dev",
     out: str | None = None,
     ledger: Path | None = None,
     query_fn: Callable[..., Any] | None = None,
@@ -317,17 +328,14 @@ def record_command(
         config_id,
         reps,
         limit,
-        include_held_out,
+        split,
         model=model,
         max_budget_usd=max_budget_usd,
     )
     ledger = ledger or REPO_ROOT / "ledger.csv"
     spent = ledger_total(ledger)
     print(f"agent={plan.agent} config={plan.config_id} model={plan.model}")
-    print(
-        f"tasks={len(plan.tasks)} reps={plan.reps} runs={plan.runs} "
-        f"(held-out {'included' if include_held_out else 'excluded'})"
-    )
+    print(f"tasks={len(plan.tasks)} reps={plan.reps} runs={plan.runs} (task split {split})")
     print(
         f"upper bound on spend: {plan.runs} x max_budget_usd {plan.max_budget_usd} = "
         f"${plan.max_spend:.2f}; ledger so far ${spent:.6f} of ${LEDGER_CAP_USD:.2f}"
@@ -387,7 +395,7 @@ def eval_command(
     repo: str,
     reps: int = 3,
     limit: int | None = None,
-    include_held_out: bool = False,
+    split: str = "dev",
     model: str | None = None,
     ledger: Path | None = None,
     query_fn: Callable[..., Any] | None = None,
@@ -411,7 +419,7 @@ def eval_command(
             c,
             reps,
             limit,
-            include_held_out,
+            split,
             model=model,
             max_budget_usd=max_budget_usd,
         )[0]
@@ -451,7 +459,7 @@ def eval_command(
             config_id=c,
             reps=reps,
             limit=limit,
-            include_held_out=include_held_out,
+            split=split,
             out=str(out),
             ledger=ledger,
             query_fn=query_fn,
@@ -461,7 +469,7 @@ def eval_command(
             guard=guard,
         )
         if any(out.glob("*.jsonl")):
-            write_study(out, study, c, held_out=include_held_out, out_root=results_root)
+            write_study(out, study, c, held_out=split == "held_out", out_root=results_root)
         if rc != 0:
             print(f"sweep stopped in {c}; spent ${guard.spent:.6f}", file=sys.stderr)
             return rc

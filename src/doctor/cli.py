@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 import tempfile
 from pathlib import Path
 
@@ -32,11 +33,17 @@ def _summary(payload: dict, out: Path) -> None:
     print(f"Wrote {out / 'report.md'} and {out / 'findings.json'}")
 
 
+def default_out(src: Path, suffix: str = "") -> Path:
+    """Outputs go to doctor-out/<input name>, never into the input (which may be results/)."""
+    name = src.stem if src.suffix == ".jsonl" else src.name
+    return Path("doctor-out") / (f"{name}-{suffix}" if suffix else name)
+
+
 def cmd_analyse(args: argparse.Namespace) -> int:
     from doctor.report import analyse
 
     src = Path(args.run_dir)
-    out = Path(args.out) if args.out else (src if src.is_dir() else src.parent)
+    out = Path(args.out) if args.out else default_out(src)
     payload = analyse(src, out)
     _summary(payload, out)
     return 0
@@ -67,7 +74,7 @@ def cmd_record(args: argparse.Namespace) -> int:
         config_id=args.config,
         reps=args.reps,
         limit=args.limit,
-        include_held_out=args.include_held_out,
+        split=args.split.replace("-", "_"),
         out=args.out,
         model=args.model,
         max_budget_usd=args.max_budget_usd,
@@ -86,7 +93,7 @@ def cmd_eval(args: argparse.Namespace) -> int:
         repo=args.repo,
         reps=args.reps,
         limit=args.limit,
-        include_held_out=args.include_held_out,
+        split=args.split.replace("-", "_"),
         model=args.model,
         max_budget_usd=args.max_budget_usd,
         stop_total_usd=args.stop_at_usd,
@@ -98,7 +105,7 @@ def cmd_eval(args: argparse.Namespace) -> int:
 def cmd_compare(args: argparse.Namespace) -> int:
     from doctor.compare import compare
 
-    out = Path(args.out) if args.out else Path(args.revised)
+    out = Path(args.out) if args.out else default_out(Path(args.revised), "compare")
     payload = compare(args.baseline, args.revised, out)
     a, b = payload["a"], payload["b"]
     print(f"{payload['label_a']}: pass {a['passes']} of {a['graded']}, ${a['cost_total_usd']:.6f}")
@@ -166,7 +173,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("analyse", help="Analyse a trace file or a directory of traces.")
     p.add_argument("run_dir", help="A .jsonl trace or a directory of them (for example runs/x).")
-    p.add_argument("--out", help="Output directory (default: the run directory).")
+    p.add_argument("--out", help="Output directory (default: doctor-out/<name>).")
     p.set_defaults(func=cmd_analyse)
 
     p = sub.add_parser("demo", help="Analyse a bundled recorded trace offline (no API key).")
@@ -186,7 +193,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Default claude-haiku-5-5; sets the per-run budget for the model.",
     )
     p.add_argument("--limit", type=int, help="Only the first N tasks.")
-    p.add_argument("--include-held-out", action="store_true", help="Final runs only.")
+    p.add_argument(
+        "--split",
+        choices=["dev", "held-out", "all"],
+        default="dev",
+        help="dev (default), held-out (final runs only), or all.",
+    )
     p.add_argument("--out", help="Output directory (default: runs/<timestamp>).")
     p.add_argument("--max-budget-usd", type=float, help="Override the per-run budget.")
     p.add_argument("--live", action="store_true", help="Make real API calls (costs money).")
@@ -200,7 +212,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--repo", default=str(DEFAULT_TARGET))
     p.add_argument("--reps", type=int, default=3)
     p.add_argument("--limit", type=int)
-    p.add_argument("--include-held-out", action="store_true")
+    p.add_argument(
+        "--split",
+        choices=["dev", "held-out", "all"],
+        default="dev",
+        help="dev (default), held-out (final runs only), or all.",
+    )
     p.add_argument("--model", choices=["claude-haiku-5-5", "claude-sonnet-5-5"])
     p.add_argument("--max-budget-usd", type=float, help="Override the per-run budget.")
     p.add_argument("--live", action="store_true", help="Make real API calls (costs money).")
@@ -212,7 +229,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("compare", help="Compare baseline and revised run directories.")
     p.add_argument("baseline")
     p.add_argument("revised")
-    p.add_argument("--out", help="Output directory (default: the revised directory).")
+    p.add_argument("--out", help="Output directory (default: doctor-out/<revised>-compare).")
     p.set_defaults(func=cmd_compare)
 
     p = sub.add_parser("score-faults", help="Precision and recall against planted faults.")
@@ -224,7 +241,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("review", help="Model review of flagged spans only (dry run).")
     p.add_argument("run_dir")
-    p.add_argument("--out", help="Output directory (default: the run directory).")
+    p.add_argument("--out", help="Output directory (default: doctor-out/<name>-review).")
     p.add_argument("--limit", type=int, help="Review only the top N findings.")
     p.add_argument("--live", action="store_true", help="Make real API calls (costs money).")
     p.set_defaults(func=cmd_review)
@@ -250,7 +267,11 @@ def main(argv: list[str] | None = None) -> int:
     if not getattr(args, "func", None):
         parser.print_help()
         return 0
-    return args.func(args)
+    try:
+        return args.func(args)
+    except FileNotFoundError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

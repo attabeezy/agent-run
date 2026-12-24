@@ -231,7 +231,7 @@ def review_command(
                 "note": f"review {Path(run_dir).name}".replace(",", " "),
             },
         )
-    out_dir = Path(out) if out else Path(run_dir)
+    out_dir = Path(out) if out else Path("doctor-out") / f"{Path(run_dir).stem}-review"
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = findings_payload(list(traces.values()), findings, str(run_dir), False)
     for fd, r in zip(payload["findings"], reviews, strict=True):

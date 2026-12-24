@@ -45,12 +45,26 @@ D5_PATTERN = re.compile(
     r"|additional properties are not allowed|does not match",
     re.IGNORECASE,
 )
-# D9: final text that admits failure or uncertainty does not count as claiming success.
+# D9: an answer that admits failure or uncertainty does not count as claiming success.
+# Applied to the ANSWER: line when there is one (the repo_qa prompt asks for it and allows
+# "not found"), otherwise to the last line of the reply, so a hedge word in the reasoning
+# does not hide a confident wrong answer.
 D9_HEDGE_PATTERN = re.compile(
     r"could not|couldn't|unable to|cannot determine|can't determine|not sure|i don't know"
-    r"|do not know|was not able|wasn't able|no answer|insufficient (information|evidence)",
+    r"|do not know|was not able|wasn't able|no answer|insufficient (information|evidence)"
+    r"|^\W*not found\W*$|^\W*unknown\W*$",
     re.IGNORECASE,
 )
+_ANSWER_LINE = re.compile(r"^\s*\**ANSWER\**\s*:\s*(.+?)\s*$", re.IGNORECASE | re.MULTILINE)
+
+
+def final_answer(text: str) -> str:
+    """The last ANSWER: line's value, else the last non-empty line."""
+    hits = _ANSWER_LINE.findall(text or "")
+    if hits:
+        return hits[-1].strip()
+    lines = [x for x in (text or "").splitlines() if x.strip()]
+    return lines[-1].strip() if lines else ""
 
 
 @dataclass
@@ -114,7 +128,8 @@ def detect_d1(trace: Trace) -> list[Finding]:
 
     No state change means every repeat returned the same result hash as the first call.
     A repeat whose result differs is treated as a legitimate re-check of changed state.
-    Calls whose earlier copy errored are left to D2 (retry without change).
+    Calls whose earlier copy errored are left to D2 (retry without change). Copies issued in
+    the same model turn as the first call (parallel tool use) are not counted as repeats.
     Waste: call_cost of every repeat after the first.
     """
     groups: dict[tuple[str | None, str | None], list[Step]] = {}
@@ -129,6 +144,8 @@ def detect_d1(trace: Trace) -> list[Finding]:
             continue
         repeats = []
         for c in calls[1:]:
+            if c.turn == calls[0].turn:
+                continue  # issued in parallel with the first call, before its result was seen
             r = trace.result_for(c)
             if r is not None and not r.is_error and r.result_sha256 == first_res.result_sha256:
                 repeats.append(c)
@@ -177,8 +194,8 @@ def detect_d2(trace: Trace) -> list[Finding]:
         chain = [call]
         cur = call
         for nxt in calls[i + 1 :]:
-            if nxt.tool_name != cur.tool_name:
-                continue
+            if nxt.tool_name != cur.tool_name or nxt.turn == cur.turn:
+                continue  # a call in the same turn was issued before the error was seen
             if nxt.args_hash != cur.args_hash:
                 break
             chain.append(nxt)
@@ -366,8 +383,9 @@ def detect_d6(trace: Trace) -> list[Finding]:
                 severity=severity_for(waste),
                 turns=sorted({c.turn for c in tail}),
                 evidence=[
-                    f"run ended with {trace.run.result_subtype} after {trace.run.num_turns} "
-                    f"turns (max_turns {trace.run.max_turns})"
+                    f"run ended with {trace.run.result_subtype}: SDK num_turns "
+                    f"{trace.run.num_turns} of max_turns {trace.run.max_turns}; turn numbers "
+                    "below are model turns in this trace (one per API message_id)"
                 ]
                 + [_describe(c) for c in tail],
                 estimated_wasted_tokens=waste,
@@ -392,20 +410,27 @@ def detect_d6(trace: Trace) -> list[Finding]:
 def detect_d9(trace: Trace) -> list[Finding]:
     """D9: the run finished normally with an answer but the grader marked it failed.
 
-    Needs a grade line; returns [] for ungraded runs. Answers that hedge (D9_HEDGE_PATTERN)
-    are honest failures, not premature success claims.
-    Waste: the whole run (input + output + cache read tokens from ResultMessage usage),
-    because the run produced no usable answer.
+    Needs a grade line; returns [] for ungraded runs. An answer (see final_answer) that
+    hedges or says "not found" is an honest failure, not a premature success claim.
+    Tokens: the whole run, input + cache write + cache read + output, from model_usage when
+    recorded (it includes tokens ResultMessage.usage omits), else from usage.
     """
     run = trace.run
     if run.grade_passed is not False or run.result_subtype != "success":
         return []
     text = run.final_text.strip()
-    if not text or D9_HEDGE_PATTERN.search(text):
+    answer = final_answer(text)
+    if not answer or D9_HEDGE_PATTERN.search(answer):
         return []
-    u = run.usage
-    waste = (
-        u.get("input_tokens", 0) + u.get("output_tokens", 0) + u.get("cache_read_input_tokens", 0)
+    u = run.billed_usage or run.usage
+    waste = sum(
+        int(u.get(k, 0) or 0)
+        for k in (
+            "input_tokens",
+            "cache_creation_input_tokens",
+            "cache_read_input_tokens",
+            "output_tokens",
+        )
     )
     last_turn = max((s.turn for s in trace.steps), default=run.num_turns)
     verify = [c for c in trace.tool_calls() if _short_tool(c.tool_name) == "run_tests"]
@@ -415,7 +440,7 @@ def detect_d9(trace: Trace) -> list[Finding]:
             severity="high",
             turns=[last_turn],
             evidence=[
-                f"final answer: {text[:200]!r}",
+                f"final answer: {answer[:200]!r}",
                 "grader: failed",
                 f"verification calls (run_tests): {len(verify)}",
             ],
@@ -426,7 +451,8 @@ def detect_d9(trace: Trace) -> list[Finding]:
             confidence="high",
             run_id=run.run_id,
             title="Premature finish",
-            estimation_method="whole-run input + output + cache read tokens from ResultMessage",
+            estimation_method="whole-run input + cache write + cache read + output tokens "
+            "(model_usage when recorded, else ResultMessage usage)",
             data={"final_text": text[:500]},
         )
     ]

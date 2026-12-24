@@ -59,6 +59,7 @@ class Run:
     grade_passed: bool | None = None
     usage: dict[str, int] = field(default_factory=dict)
     max_turns: int | None = None
+    billed_usage: dict[str, int] = field(default_factory=dict)  # from model_usage
 
 
 @dataclass
@@ -252,8 +253,29 @@ def normalize(lines: list[dict[str, Any]], path: str | None = None) -> Trace:
         grade_passed=grade.get("passed") if grade else None,
         usage=usage,
         max_turns=start.get("max_turns"),
+        billed_usage=billed_from_model_usage(result),
     )
     return Trace(run, steps, path)
+
+
+MODEL_USAGE_KEYS = {
+    "input_tokens": "inputTokens",
+    "output_tokens": "outputTokens",
+    "cache_read_input_tokens": "cacheReadInputTokens",
+    "cache_creation_input_tokens": "cacheCreationInputTokens",
+}
+
+
+def billed_from_model_usage(result: dict[str, Any] | None) -> dict[str, int]:
+    """Token totals summed over ResultMessage.model_usage; {} if absent.
+
+    Measured 2026-12-23: model_usage includes about 1,240 input tokens per run that
+    ResultMessage.usage omits, and matches total_cost_usd when repriced.
+    """
+    mu = (result or {}).get("model_usage")
+    if not mu:
+        return {}
+    return {k: sum(int(m.get(v) or 0) for m in mu.values()) for k, v in MODEL_USAGE_KEYS.items()}
 
 
 def load_trace(path: str | Path) -> Trace:
