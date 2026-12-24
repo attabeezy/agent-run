@@ -1,0 +1,246 @@
+{
+  "study": "fault-study",
+  "script": "doctor score-faults",
+  "git_commit": "91a8e09",
+  "date": "2026-12-24",
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "provider": "anthropic",
+  "n_tasks": 13,
+  "n_runs_per_task": 3,
+  "arms": [
+    "F1_vague_descriptions",
+    "F2_unpaginated_results",
+    "F3_unhelpful_errors",
+    "F4_missing_stop_condition",
+    "F5_undocumented_argument_format",
+    "F6_stale_result_hint",
+    "F7_no_verification",
+    "F8_pagination_without_cursor",
+    "clean (baseline)"
+  ],
+  "frozen": false,
+  "held_out": false,
+  "cost_usd": 0.228699,
+  "rows": [
+    {
+      "fault": "F1_vague_descriptions",
+      "expected": [
+        "D4"
+      ],
+      "also_possible": [
+        "D1",
+        "D5"
+      ],
+      "expected_implemented": [],
+      "runs": 39,
+      "detected_runs": 0,
+      "recall": "0 of 39 (0%)",
+      "fault_detected": false,
+      "label_rule": "every run",
+      "rule_runs": 39,
+      "rule_detected_runs": 0,
+      "rule_recall": "0 of 39 (0%)",
+      "by_construction": null,
+      "exposed_runs": null,
+      "runs_with_detector": {},
+      "passes": 39,
+      "cost_usd": 0.02641
+    },
+    {
+      "fault": "F2_unpaginated_results",
+      "expected": [
+        "D3"
+      ],
+      "also_possible": [],
+      "expected_implemented": [
+        "D3"
+      ],
+      "runs": 39,
+      "detected_runs": 3,
+      "recall": "3 of 39 (8%)",
+      "fault_detected": true,
+      "label_rule": "a tool result above 20,000 characters",
+      "rule_runs": 3,
+      "rule_detected_runs": 3,
+      "rule_recall": "3 of 3 (100%)",
+      "by_construction": "the F2 label rule (result > 20,000 chars) equals the D3 threshold, so rule-level F2 recall on D3 is true by construction",
+      "exposed_runs": 3,
+      "runs_with_detector": {
+        "D3": 3
+      },
+      "passes": 39,
+      "cost_usd": 0.032148
+    },
+    {
+      "fault": "F3_unhelpful_errors",
+      "expected": [
+        "D2"
+      ],
+      "also_possible": [
+        "D6"
+      ],
+      "expected_implemented": [
+        "D2"
+      ],
+      "runs": 39,
+      "detected_runs": 0,
+      "recall": "0 of 39 (0%)",
+      "fault_detected": false,
+      "label_rule": "at least one tool error",
+      "rule_runs": 0,
+      "rule_detected_runs": 0,
+      "rule_recall": "n/a",
+      "by_construction": null,
+      "exposed_runs": 0,
+      "runs_with_detector": {},
+      "passes": 39,
+      "cost_usd": 0.02819
+    },
+    {
+      "fault": "F4_missing_stop_condition",
+      "expected": [
+        "D6"
+      ],
+      "also_possible": [
+        "D1"
+      ],
+      "expected_implemented": [
+        "D6"
+      ],
+      "runs": 39,
+      "detected_runs": 0,
+      "recall": "0 of 39 (0%)",
+      "fault_detected": false,
+      "label_rule": "every run",
+      "rule_runs": 39,
+      "rule_detected_runs": 0,
+      "rule_recall": "0 of 39 (0%)",
+      "by_construction": null,
+      "exposed_runs": null,
+      "runs_with_detector": {},
+      "passes": 39,
+      "cost_usd": 0.035973
+    },
+    {
+      "fault": "F5_undocumented_argument_format",
+      "expected": [
+        "D5"
+      ],
+      "also_possible": [
+        "D2"
+      ],
+      "expected_implemented": [
+        "D5"
+      ],
+      "runs": 39,
+      "detected_runs": 18,
+      "recall": "18 of 39 (46%)",
+      "fault_detected": true,
+      "label_rule": "every run",
+      "rule_runs": 39,
+      "rule_detected_runs": 18,
+      "rule_recall": "18 of 39 (46%)",
+      "by_construction": "the planted F5 error text starts with 'Input validation error', which D5_PATTERN matches, so F5 recall on D5 is largely by construction",
+      "exposed_runs": 18,
+      "runs_with_detector": {
+        "D2": 13,
+        "D5": 18
+      },
+      "passes": 39,
+      "cost_usd": 0.030111
+    },
+    {
+      "fault": "F6_stale_result_hint",
+      "expected": [
+        "D1"
+      ],
+      "also_possible": [
+        "D6"
+      ],
+      "expected_implemented": [
+        "D1"
+      ],
+      "runs": 39,
+      "detected_runs": 0,
+      "recall": "0 of 39 (0%)",
+      "fault_detected": false,
+      "label_rule": "every run",
+      "rule_runs": 39,
+      "rule_detected_runs": 0,
+      "rule_recall": "0 of 39 (0%)",
+      "by_construction": null,
+      "exposed_runs": 39,
+      "runs_with_detector": {},
+      "passes": 39,
+      "cost_usd": 0.027057
+    },
+    {
+      "fault": "F7_no_verification",
+      "expected": [
+        "D9"
+      ],
+      "also_possible": [],
+      "expected_implemented": [
+        "D9"
+      ],
+      "runs": 39,
+      "detected_runs": 0,
+      "recall": "0 of 39 (0%)",
+      "fault_detected": false,
+      "label_rule": "the run is graded",
+      "rule_runs": 39,
+      "rule_detected_runs": 0,
+      "rule_recall": "0 of 39 (0%)",
+      "by_construction": null,
+      "exposed_runs": null,
+      "runs_with_detector": {},
+      "passes": 39,
+      "cost_usd": 0.020787
+    },
+    {
+      "fault": "F8_pagination_without_cursor",
+      "expected": [
+        "D1"
+      ],
+      "also_possible": [
+        "D6"
+      ],
+      "expected_implemented": [
+        "D1"
+      ],
+      "runs": 39,
+      "detected_runs": 0,
+      "recall": "0 of 39 (0%)",
+      "fault_detected": false,
+      "label_rule": "every run",
+      "rule_runs": 39,
+      "rule_detected_runs": 0,
+      "rule_recall": "0 of 39 (0%)",
+      "by_construction": null,
+      "exposed_runs": 21,
+      "runs_with_detector": {},
+      "passes": 39,
+      "cost_usd": 0.028022
+    }
+  ],
+  "clean": {
+    "runs": 39,
+    "findings": 0,
+    "by_detector": {},
+    "false_alarms_per_clean_run": 0.0,
+    "runs_with_any_finding": 0
+  },
+  "summary": {
+    "faulty_runs": 312,
+    "detected_runs": 21,
+    "recall_runs": "21 of 312 (7%)",
+    "recall_rule_level": "21 of 237 (9%)",
+    "faults_detected": "2 of 8",
+    "findings_total": 34,
+    "true_positive_findings": 21,
+    "precision": "21 of 34 (62%)",
+    "precision_lenient": "34 of 34 (100%)"
+  }
+}
