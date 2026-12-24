@@ -226,6 +226,8 @@ def write_scores(
     labels_dir: Path,
     out_dir: Path,
     git_commit: str = "unknown",
+    name: str = "fault-study",
+    note: str = "",
 ) -> dict[str, Any]:
     labels = {p.stem: json.loads(p.read_text()) for p in labels_dir.glob("*.json")}
     fault_dirs = {d.name: d for d in faults_root.iterdir() if d.is_dir() and d.name in labels}
@@ -255,6 +257,11 @@ def write_scores(
     reps = Counter((t.run.task_id, t.run.config_id) for t in all_traces)
     payload["n_runs_per_task"] = max(reps.values()) if reps else 0
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / f"{date}-fault-study.json").write_text(json.dumps(payload, indent=2) + "\n")
-    (out_dir / "fault-study.md").write_text(render(payload))
+    payload["name"] = name
+    payload["note"] = note
+    (out_dir / f"{date}-{name}.json").write_text(json.dumps(payload, indent=2) + "\n")
+    md = render(payload)
+    if note:
+        md = md.replace("\n\n", f"\n\n> {note}\n\n", 1)
+    (out_dir / f"{name}.md").write_text(md)
     return payload

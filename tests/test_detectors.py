@@ -188,3 +188,26 @@ def test_d5_pattern_is_narrow():
     assert D5_PATTERN.search("'abc' does not match '^[0-9]+$'")
     assert D5_PATTERN.search("Input validation error: range does not match the required format")
     assert not D5_PATTERN.search("path pattern does not match any file")
+
+
+def test_persisted_output_seen_by_d1_and_d3():
+    """Claude Code persists big results to a file (path differs per call) and shows a preview.
+    Shape taken from real fault-study trace t08-F2_unpaginated_results-0."""
+    from fixtures.traces import Call, Turn, build
+
+    from doctor.normalize import normalize
+
+    def big(n):
+        return Call(
+            "read_file",
+            {"path": "scripts/big.py"},
+            f"<persisted-output>\nOutput too large (51.8KB). Full output saved to: "
+            f"/tmp/x/{n}.txt\n\nPreview (first 2KB):\n1: import os\n",
+        )
+
+    tr = normalize(build("persist", [Turn([big(1)]), Turn([big(2)]), Turn(text="ANSWER: x")]))
+    (d1,) = detect_d1(tr)
+    assert d1.turns == [1, 2]
+    d3 = detect_d3(tr)
+    assert len(d3) == 2 and d3[0].estimated_wasted_tokens == 0
+    assert d3[0].data["persisted"] and "preview" in d3[0].evidence[0]

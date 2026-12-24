@@ -124,6 +124,8 @@ def cmd_score_faults(args: argparse.Namespace) -> int:
         Path(args.labels),
         Path(args.out),
         git_commit=git_commit(),
+        name=args.name,
+        note=args.note,
     )
     s = payload["summary"]
     print(
@@ -237,6 +239,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--clean", default="runs/baseline-sweep/baseline")
     p.add_argument("--labels", default="evals/faults")
     p.add_argument("--out", default="results/fault-study")
+    p.add_argument("--name", default="fault-study")
+    p.add_argument("--note", default="", help="One line shown under the title.")
     p.set_defaults(func=cmd_score_faults)
 
     p = sub.add_parser("review", help="Model review of flagged spans only (dry run).")

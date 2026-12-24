@@ -12,7 +12,9 @@ result_preview, text) are added so detectors can show evidence; they come from t
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -40,6 +42,10 @@ class Step:
     result_sha256: str | None = None
     result_preview: str = ""
     text: str = ""
+    # Claude Code replaces large tool results with "<persisted-output>": the full text goes
+    # to a file and the model sees a ~2KB preview. persisted_chars is the reported full size.
+    persisted_chars: int = 0
+    preview_body_sha: str | None = None
 
 
 @dataclass
@@ -115,6 +121,27 @@ def outcome_for(result: dict[str, Any] | None, grade: dict[str, Any] | None) -> 
     if grade is not None:
         return "pass" if grade.get("passed") else "fail"
     return "ungraded"
+
+
+_PERSISTED = re.compile(r"^<persisted-output>\s*\nOutput too large \(([\d.]+)\s*(KB|MB)\)")
+
+
+def persisted_fields(content: str) -> dict[str, Any]:
+    """Size and a path-free hash of a Claude Code persisted-output preview, if it is one.
+
+    Size is reported as e.g. "51.8KB"; it is converted with 1 KB = 1,000 chars (unit not
+    documented; an estimate). The hash skips the header lines, which contain a file path
+    that differs on every call.
+    """
+    m = _PERSISTED.match(content)
+    if not m:
+        return {}
+    size = float(m.group(1)) * (1_000 if m.group(2) == "KB" else 1_000_000)
+    body = content.split("Preview", 1)[-1]
+    return {
+        "persisted_chars": int(size),
+        "preview_body_sha": hashlib.sha256(body.encode()).hexdigest(),
+    }
 
 
 def reconcile_output_tokens(model_steps: list[Step], result_output: int) -> None:
@@ -212,6 +239,7 @@ def normalize(lines: list[dict[str, Any]], path: str | None = None) -> Trace:
                     tool_use_id=tid,
                     result_sha256=x.get("content_sha256"),
                     result_preview=(x.get("content") or "")[:300],
+                    **persisted_fields(x.get("content") or ""),
                 )
             )
         elif t == "error":

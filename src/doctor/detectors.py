@@ -91,6 +91,17 @@ def result_tokens(result: Step | None) -> int:
     return (result.result_chars // CHARS_PER_TOKEN) if result else 0
 
 
+def same_result(a: Step, b: Step) -> bool:
+    """Same content hash, or the same persisted-output preview (whose header path varies)."""
+    if a.result_sha256 == b.result_sha256:
+        return True
+    return bool(
+        a.preview_body_sha
+        and a.preview_body_sha == b.preview_body_sha
+        and a.persisted_chars == b.persisted_chars
+    )
+
+
 def call_output_share(trace: Trace, call: Step) -> int:
     """Output tokens of the issuing turn divided by the number of calls in that turn."""
     model = trace.model_step(call.turn)
@@ -147,7 +158,7 @@ def detect_d1(trace: Trace) -> list[Finding]:
             if c.turn == calls[0].turn:
                 continue  # issued in parallel with the first call, before its result was seen
             r = trace.result_for(c)
-            if r is not None and not r.is_error and r.result_sha256 == first_res.result_sha256:
+            if r is not None and not r.is_error and same_result(r, first_res):
                 repeats.append(c)
         if not repeats:
             continue
@@ -239,37 +250,57 @@ def detect_d3(trace: Trace, max_chars: int = D3_MAX_RESULT_CHARS) -> list[Findin
     """D3: a tool result longer than max_chars characters.
 
     Waste: (result_chars - max_chars) / CHARS_PER_TOKEN per oversized result, counted once.
+    If Claude Code persisted the result to a file (persisted_chars), the model saw only a
+    preview, so nothing extra was ingested: waste is 0 and the finding says the agent could
+    not see the result (it may re-call the tool, which D1 then catches).
     """
     findings = []
     for res in trace.steps:
-        if res.kind != "tool_result" or res.result_chars <= max_chars:
+        size = max(res.result_chars, res.persisted_chars)
+        if res.kind != "tool_result" or size <= max_chars:
             continue
-        waste = (res.result_chars - max_chars) // CHARS_PER_TOKEN
+        persisted = res.persisted_chars > res.result_chars
+        waste = 0 if persisted else (res.result_chars - max_chars) // CHARS_PER_TOKEN
         call = next(
             (s for s in trace.tool_calls() if s.tool_use_id == res.tool_use_id),
             None,
         )
         desc = _describe(call) if call else f"turn {res.turn}"
+        note = (
+            f"; the harness saved it to a file and the model saw a {res.result_chars:,}-char "
+            "preview"
+            if persisted
+            else ""
+        )
         findings.append(
             Finding(
                 detector="D3",
-                severity=severity_for(waste),
+                severity=severity_for(waste) if not persisted else "medium",
                 turns=[res.turn],
                 evidence=[
-                    f"{desc} returned {res.result_chars:,} chars "
-                    f"(~{res.result_chars // CHARS_PER_TOKEN:,} tokens); threshold {max_chars:,}"
+                    f"{desc} returned {size:,} chars "
+                    f"(~{size // CHARS_PER_TOKEN:,} tokens); threshold {max_chars:,}{note}"
                 ],
                 estimated_wasted_tokens=waste,
-                cause=f"{_short_tool(res.tool_name)} returned a result {res.result_chars:,} "
-                "characters long into the context.",
+                cause=f"{_short_tool(res.tool_name)} returned a result {size:,} characters "
+                "long"
+                + (
+                    ", too large for the agent to see in full."
+                    if persisted
+                    else " into the context."
+                ),
                 suggested_change="Paginate or filter the tool output (page size, line range, "
                 "max results) and say in the description how to get the next page.",
                 confidence="high",
                 run_id=trace.run.run_id,
                 title=f"Oversized result from {_short_tool(res.tool_name)}",
-                estimation_method=f"(result chars - {max_chars}) / {CHARS_PER_TOKEN}, counted "
-                "once; the excess is re-read on every later turn, so this is a lower bound",
-                data={"tool": res.tool_name, "result_chars": res.result_chars},
+                estimation_method=(
+                    "0: persisted by the harness, only a preview entered the context"
+                    if persisted
+                    else f"(result chars - {max_chars}) / {CHARS_PER_TOKEN}, counted once; "
+                    "the excess is re-read on every later turn, so this is a lower bound"
+                ),
+                data={"tool": res.tool_name, "result_chars": size, "persisted": persisted},
             )
         )
     return findings
