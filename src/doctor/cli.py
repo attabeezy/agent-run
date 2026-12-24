@@ -122,7 +122,7 @@ def cmd_score_faults(args: argparse.Namespace) -> int:
 
     payload = write_scores(
         Path(args.faults_root),
-        Path(args.clean),
+        [Path(c) for c in args.clean.split(",")],
         Path(args.labels),
         Path(args.out),
         git_commit=git_commit(),
@@ -240,7 +240,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("score-faults", help="Precision and recall against planted faults.")
     p.add_argument("--faults-root", default="runs/fault-study")
-    p.add_argument("--clean", default="runs/baseline-sweep/baseline")
+    p.add_argument(
+        "--clean", default="runs/baseline-sweep/baseline", help="Comma list of clean run dirs."
+    )
     p.add_argument("--labels", default="evals/faults")
     p.add_argument("--out", default="results/fault-study")
     p.add_argument("--name", default="fault-study")

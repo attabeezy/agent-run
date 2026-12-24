@@ -1,0 +1,24 @@
+{
+  "id": "G2_answer_beyond_first_page",
+  "study": "fault-study-v2",
+  "name": "Small pages; the first page usually lacks the answer",
+  "planted": "read_file returns 25 lines per page (baseline 200), search 5 matches per page (baseline 50) and list_files 8 entries per page (baseline 200). Search hits outside src/ are listed before hits in src/. The page cursor works as in the baseline.",
+  "change": {
+    "tool_settings": {
+      "read_page_lines": 25,
+      "search_max_results": 5,
+      "list_page_entries": 8,
+      "src_last": true
+    }
+  },
+  "expected_detectors": [
+    "D6"
+  ],
+  "also_possible": [
+    "D9"
+  ],
+  "label_rule": "exposed: at least one tool result was a non-final page (it offers a next page or a next start_line)",
+  "rationale": "An agent that pages through results spends more turns and may reach max_turns 12 (D6 part b). An agent that answers from the first page may answer wrongly (D9). An agent that pages efficiently triggers nothing; that is a miss for D6 but not a wrong detector output.",
+  "labelled_on": "2026-12-24",
+  "labelled_before_any_run": true
+}

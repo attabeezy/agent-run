@@ -1,0 +1,26 @@
+{
+  "id": "G4_related_files_no_stop",
+  "study": "fault-study-v2",
+  "name": "Results invite exploration; no stop condition",
+  "planted": "read_file and search results end with 'Related files: ...', up to 5 other files that contain the module name of the file shown. The stop rule and the 'not found' rule are removed from the prompt; max_turns is 20. No instruction to explore is added to the prompt (unlike v1 F4).",
+  "change": {
+    "tool_settings": {
+      "related_footer": true
+    },
+    "system_prompt_remove": [
+      "- Stop as soon as you have read the lines that answer the question.",
+      "- If the answer is not in the repository after a reasonable search, answer \"not found\"."
+    ],
+    "max_turns": 20
+  },
+  "expected_detectors": [
+    "D6"
+  ],
+  "also_possible": [
+    "D1"
+  ],
+  "label_rule": "over-explored: the run made more than twice the median tool calls of the clean baseline runs of the same task (results/baseline-sweep and results/harder-tasks), or ended on error_max_turns or error_max_budget_usd",
+  "rationale": "No detector measures excess exploration directly. D6 fires only on a repeated call cycle or a turn or budget limit, so runs that read extra files and then stop are expected misses.",
+  "labelled_on": "2026-12-24",
+  "labelled_before_any_run": true
+}

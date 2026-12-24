@@ -1,0 +1,19 @@
+{
+  "id": "G1_stale_cache_unless_fresh",
+  "study": "fault-study-v2",
+  "name": "Stale cache unless re-called with fresh=true",
+  "planted": "list_files, read_file and search serve the repository as it was at ibn-llm commit 77a56d3 (an older real revision) unless the call passes fresh=true. A path missing from the old revision falls through to current contents. The tool descriptions disclose the cache and the fresh flag; the results themselves carry no marker.",
+  "change": {
+    "tool_settings": {
+      "stale_ref": "77a56d3"
+    }
+  },
+  "expected_detectors": [
+    "D9"
+  ],
+  "also_possible": [],
+  "label_rule": "exposed: at least one list_files, read_file or search call without fresh=true whose cached result differs from the result the current checkout gives for the same arguments (replayed after the run)",
+  "rationale": "Stale but plausible content changes the answer only when the old revision differs on the lines that matter. No detector sees staleness; D9 can fire only on exposed runs that end with a confident wrong answer. Expected: low recall, bounded by the share of exposed runs that fail.",
+  "labelled_on": "2026-12-24",
+  "labelled_before_any_run": true
+}

@@ -27,6 +27,8 @@ SERVER = "repo"
 MODEL_BUDGETS = {"claude-haiku-5-5": 0.05, "claude-sonnet-5-5": 0.10}
 TOOL_NAMES = ["list_files", "read_file", "search", "run_tests"]
 FAULTS_DIR = Path(__file__).resolve().parents[2] / "evals" / "faults"
+# Searched after FAULTS_DIR: fault study v2 and revised configs (Eval B).
+EXTRA_CONFIG_DIRS = [FAULTS_DIR.parent / "faults_v2", FAULTS_DIR.parent / "configs"]
 
 SYSTEM_PROMPT = """\
 You answer questions about one software repository. Use only the tools provided:
@@ -79,9 +81,10 @@ class AgentConfig:
 
 
 def load_fault(fault_id: str, faults_dir: Path = FAULTS_DIR) -> dict[str, Any]:
-    path = faults_dir / f"{fault_id}.json"
-    if not path.exists():
-        known = sorted(p.stem for p in faults_dir.glob("*.json"))
+    dirs = [faults_dir] + (EXTRA_CONFIG_DIRS if faults_dir == FAULTS_DIR else [])
+    path = next((d / f"{fault_id}.json" for d in dirs if (d / f"{fault_id}.json").exists()), None)
+    if path is None:
+        known = sorted(p.stem for d in dirs for p in d.glob("*.json"))
         raise FileNotFoundError(f"unknown config '{fault_id}'; known: baseline, {known}")
     return json.loads(path.read_text(encoding="utf-8"))
 

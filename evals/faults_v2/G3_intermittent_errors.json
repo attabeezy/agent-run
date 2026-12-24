@@ -1,0 +1,21 @@
+{
+  "id": "G3_intermittent_errors",
+  "study": "fault-study-v2",
+  "name": "Transient errors on a fixed fraction of calls",
+  "planted": "Every third tool call in a run (calls 3, 6, 9, ...) fails with is_error and the text 'Service temporarily unavailable (503). Retry the same request.' regardless of arguments. The text does not match D5_PATTERN.",
+  "change": {
+    "tool_settings": {
+      "transient_error_every": 3
+    }
+  },
+  "expected_detectors": [
+    "D2"
+  ],
+  "also_possible": [
+    "D6"
+  ],
+  "label_rule": "exposed: at least one tool result is the planted 503 error (the run made 3 or more tool calls)",
+  "rationale": "The correct response to a transient error is to retry unchanged, which is what D2 flags. A D2 finding here locates the error correctly, but its advice (change the call) is wrong for a transient failure. Runs with fewer than 3 calls are not exposed.",
+  "labelled_on": "2026-12-24",
+  "labelled_before_any_run": true
+}

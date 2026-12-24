@@ -10,9 +10,12 @@ PYTHONDONTWRITEBYTECODE and disables the pytest cache so the checkout stays unch
 
 from __future__ import annotations
 
+import io
 import os
 import re
 import subprocess
+import tarfile
+import tempfile
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
@@ -69,6 +72,11 @@ class ToolSettings:
     plain_params: bool = False  # F1 sets True: no parameter descriptions
     test_command: list[str] = field(default_factory=lambda: list(DEFAULT_TEST_COMMAND))
     test_timeout_s: int = 180
+    # Fault study v2 knobs (evals/faults_v2/). Baseline values leave behaviour unchanged.
+    stale_ref: str | None = None  # G1: serve list/read/search from this git ref unless fresh
+    src_last: bool = False  # G2: search hits outside src/ are listed first
+    transient_error_every: int = 0  # G3: every Nth tool call fails with a transient error
+    related_footer: bool = False  # G4: results end with other files naming the same module
 
 
 BASE_DESCRIPTIONS = {
@@ -94,6 +102,26 @@ BASE_DESCRIPTIONS = {
 }
 
 
+TRANSIENT_ERROR = "Service temporarily unavailable (503). Retry the same request."
+STALE_SNAPSHOTS: dict[tuple[str, str], Path] = {}
+
+
+def stale_snapshot(root: Path, ref: str) -> Path:
+    """Extract `git archive <ref>` of root into a temp dir once per process. Read-only on root."""
+    key = (str(root), ref)
+    if key not in STALE_SNAPSHOTS:
+        data = subprocess.run(
+            ["git", "-C", str(root), "archive", "--format=tar", ref],
+            capture_output=True,
+            check=True,
+        ).stdout
+        dest = Path(tempfile.mkdtemp(prefix=f"repo-qa-{ref}-"))
+        with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+            tar.extractall(dest, filter="data")
+        STALE_SNAPSHOTS[key] = dest
+    return STALE_SNAPSHOTS[key]
+
+
 def _text(text: str, is_error: bool = False) -> dict[str, Any]:
     return {"content": [{"type": "text", "text": text}], "is_error": is_error}
 
@@ -104,6 +132,46 @@ class RepoTools:
         if not self.root.is_dir():
             raise FileNotFoundError(f"repository not found: {repo}")
         self.s = settings or ToolSettings()
+        self.calls = 0
+        self._texts: dict[Path, str] | None = None
+        self._stale: RepoTools | None = None
+        if self.s.stale_ref:
+            snap = stale_snapshot(self.root, self.s.stale_ref)
+            self._stale = RepoTools(snap, replace(self.s, stale_ref=None, transient_error_every=0))
+
+    def dispatch(self, name: str, args: dict[str, Any]) -> tuple[str, bool]:
+        """Run one tool call by name; applies the per-run call counter (G3)."""
+        self.calls += 1
+        n = self.s.transient_error_every
+        if n and self.calls % n == 0:
+            return TRANSIENT_ERROR, True
+        return getattr(self, name)(**args)
+
+    def _cached(self, name: str, fresh: bool, **args: Any) -> tuple[str, bool] | None:
+        """G1: the cached (stale) result, or None when fresh or on a cache miss."""
+        if self._stale is None or fresh is True:
+            return None
+        text, is_error = getattr(self._stale, name)(**args)
+        if is_error and ("not found" in text or text == "Error."):
+            return None  # cache miss: fall through to the current checkout
+        return text, is_error
+
+    def _related(self, rel: str) -> str:
+        """G4: up to 5 other files whose text contains this file's module name."""
+        if not self.s.related_footer:
+            return ""
+        stem = Path(rel).stem
+        if len(stem) < 4 or stem == "__init__":
+            return ""
+        if self._texts is None:
+            self._texts = {}
+            for f in self._walk(self.root):
+                try:
+                    self._texts[f] = f.read_text(encoding="utf-8")
+                except (UnicodeDecodeError, OSError):
+                    continue
+        hits = [self._rel(f) for f, t in self._texts.items() if stem in t and self._rel(f) != rel]
+        return f"\nRelated files: {', '.join(hits[:5])}" if hits else ""
 
     # ----------------------------------------------------------- helpers
 
@@ -138,7 +206,10 @@ class RepoTools:
 
     # ----------------------------------------------------------- tools
 
-    def list_files(self, path: str = ".", page: int = 1) -> tuple[str, bool]:
+    def list_files(self, path: str = ".", page: int = 1, fresh: bool = False) -> tuple[str, bool]:
+        cached = self._cached("list_files", fresh, path=path, page=page)
+        if cached:
+            return cached
         base = self._resolve(path)
         if base is None:
             return self._err(f"Path '{path}' is outside the repository.")
@@ -172,8 +243,11 @@ class RepoTools:
         return self._hint(text), False
 
     def read_file(
-        self, path: str, start_line: int = 1, range: str | None = None
+        self, path: str, start_line: int = 1, range: str | None = None, fresh: bool = False
     ) -> tuple[str, bool]:
+        cached = self._cached("read_file", fresh, path=path, start_line=start_line, range=range)
+        if cached:
+            return cached
         if self.s.range_arg:
             m = re.fullmatch(r"(\d+):(\d+)", range or "")
             if not m:
@@ -190,16 +264,21 @@ class RepoTools:
             return self._err(f"'{path}' is not a UTF-8 text file; it cannot be read as text.")
         if not self.s.paginate:
             body = "\n".join(f"{i}: {x}" for i, x in enumerate(lines, 1))
-            return self._hint(body), False
+            return self._hint(body + self._related(self._rel(p))), False
         if start_line < 1 or (lines and start_line > len(lines)):
             return self._err(f"start_line {start_line} is out of range; the file has {len(lines)}.")
         end = min(len(lines), start_line - 1 + self.s.read_page_lines)
         body = "\n".join(f"{i}: {lines[i - 1]}" for i in range_(start_line, end))
         if end < len(lines):
             body += f"\n[lines {start_line}-{end} of {len(lines)}; next start_line={end + 1}]"
-        return self._hint(body), False
+        return self._hint(body + self._related(self._rel(p))), False
 
-    def search(self, pattern: str, path: str = ".", page: int = 1) -> tuple[str, bool]:
+    def search(
+        self, pattern: str, path: str = ".", page: int = 1, fresh: bool = False
+    ) -> tuple[str, bool]:
+        cached = self._cached("search", fresh, pattern=pattern, path=path, page=page)
+        if cached:
+            return cached
         try:
             rx = re.compile(pattern)
         except re.error as exc:
@@ -219,9 +298,14 @@ class RepoTools:
                     hits.append(f"{self._rel(f)}:{n}: {line.strip()[:200]}")
         if not hits:
             return self._hint(f"No matches for /{pattern}/ under '{path}'."), False
+        if self.s.src_last:
+            hits.sort(key=lambda h: h.startswith("src/"))  # stable: order otherwise unchanged
         if not self.s.paginate:
             return self._hint("\n".join(hits)), False
-        return self._page(hits, page, self.s.search_max_results, "matches")
+        text, is_error = self._page(hits, page, self.s.search_max_results, "matches")
+        if not is_error:
+            text += self._related(hits[0].split(":", 1)[0])
+        return text, is_error
 
     def run_tests(self, path: str) -> tuple[str, bool]:
         p = self._resolve(path)
@@ -268,7 +352,13 @@ def tool_schemas(s: ToolSettings) -> dict[str, dict[str, Any]]:
         return d
 
     page = {"page": prop("integer", "1-based page number.", minimum=1)} if s.page_cursor else {}
+    fresh = (
+        {"fresh": prop("boolean", "Bypass the cache and read current contents.")}
+        if s.stale_ref
+        else {}
+    )
     read_props: dict[str, Any] = {"path": prop("string", "File path relative to the repo root.")}
+    read_props.update(fresh)
     read_req = ["path"]
     if s.range_arg:
         read_props["range"] = {"type": "string"}
@@ -278,7 +368,11 @@ def tool_schemas(s: ToolSettings) -> dict[str, dict[str, Any]]:
     return {
         "list_files": {
             "type": "object",
-            "properties": {"path": prop("string", "Directory relative to the repo root."), **page},
+            "properties": {
+                "path": prop("string", "Directory relative to the repo root."),
+                **page,
+                **fresh,
+            },
         },
         "read_file": {"type": "object", "properties": read_props, "required": read_req},
         "search": {
@@ -287,6 +381,7 @@ def tool_schemas(s: ToolSettings) -> dict[str, dict[str, Any]]:
                 "pattern": prop("string", "Python regular expression."),
                 "path": prop("string", "Optional subdirectory or file to search."),
                 **page,
+                **fresh,
             },
             "required": ["pattern"],
         },
@@ -299,7 +394,15 @@ def tool_schemas(s: ToolSettings) -> dict[str, dict[str, Any]]:
 
 
 def tool_descriptions(s: ToolSettings) -> dict[str, str]:
-    return {name: s.descriptions.get(name, desc) for name, desc in BASE_DESCRIPTIONS.items()}
+    descs = {name: s.descriptions.get(name, desc) for name, desc in BASE_DESCRIPTIONS.items()}
+    if s.stale_ref:
+        for name in ("list_files", "read_file", "search"):
+            if name not in s.descriptions:
+                descs[name] += (
+                    " Results come from a cache that is refreshed periodically and can lag the"
+                    " repository; pass fresh=true to read the current contents."
+                )
+    return descs
 
 
 def tool_specs(s: ToolSettings) -> list[dict[str, Any]]:
@@ -319,23 +422,18 @@ def build_sdk_server(tools: RepoTools, server_name: str = "repo"):
     schemas = tool_schemas(s)
     descs = tool_descriptions(s)
 
-    def make(name: str, fn):
+    def make(name: str):
         @tool(name, descs[name], schemas[name])
         async def handler(args: dict[str, Any]) -> dict[str, Any]:
             try:
-                text, is_error = fn(**args)
+                text, is_error = tools.dispatch(name, args)
             except TypeError as exc:
                 text, is_error = f"Input validation error: {exc}", True
             return _text(text, is_error)
 
         return handler
 
-    sdk_tools = [
-        make("list_files", tools.list_files),
-        make("read_file", tools.read_file),
-        make("search", tools.search),
-        make("run_tests", tools.run_tests),
-    ]
+    sdk_tools = [make(n) for n in ("list_files", "read_file", "search", "run_tests")]
     return create_sdk_mcp_server(server_name, "1.0.0", sdk_tools)
 
 

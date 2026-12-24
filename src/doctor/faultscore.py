@@ -71,8 +71,8 @@ BY_CONSTRUCTION = {
 }
 
 
-def rule_eligible(fid: str, trace: Trace) -> bool:
-    rule = LABEL_RULES.get(fid)
+def rule_eligible(fid: str, trace: Trace, rules: dict | None = None) -> bool:
+    rule = (LABEL_RULES if rules is None else rules).get(fid)
     return True if rule is None else bool(rule[1](trace))
 
 
@@ -81,8 +81,17 @@ def _rate(p: int, n: int) -> str:
 
 
 def score(
-    fault_dirs: dict[str, Path], clean_dir: Path, labels: dict[str, dict[str, Any]]
+    fault_dirs: dict[str, Path],
+    clean_dir: Path | list[Path],
+    labels: dict[str, dict[str, Any]],
+    rules: dict | None = None,
+    exposure: dict | None = None,
+    by_construction: dict | None = None,
 ) -> dict[str, Any]:
+    rules = LABEL_RULES if rules is None else rules
+    exposure = EXPOSURE if exposure is None else exposure
+    by_construction = BY_CONSTRUCTION if by_construction is None else by_construction
+    clean_dirs = clean_dir if isinstance(clean_dir, list) else [clean_dir]
     per_fault = []
     tp = tp_lenient = total_findings = 0
     for fid, d in sorted(fault_dirs.items()):
@@ -98,9 +107,9 @@ def score(
             names = {f.detector for f in found}
             fired.update(names)
             detected += bool(names & expected)
-            if fid in EXPOSURE and EXPOSURE[fid](t):
+            if fid in exposure and exposure[fid](t):
                 exposed += 1
-            if rule_eligible(fid, t):
+            if rule_eligible(fid, t, rules):
                 eligible += 1
                 eligible_detected += bool(names & expected)
             total_findings += len(found)
@@ -116,18 +125,18 @@ def score(
                 "detected_runs": detected,
                 "recall": _rate(detected, len(traces)),
                 "fault_detected": detected > 0,
-                "label_rule": LABEL_RULES[fid][0] if fid in LABEL_RULES else "every run",
+                "label_rule": rules[fid][0] if fid in rules else "every run",
                 "rule_runs": eligible,
                 "rule_detected_runs": eligible_detected,
                 "rule_recall": _rate(eligible_detected, eligible),
-                "by_construction": BY_CONSTRUCTION.get(fid),
-                "exposed_runs": exposed if fid in EXPOSURE else None,
+                "by_construction": by_construction.get(fid),
+                "exposed_runs": exposed if fid in exposure else None,
                 "runs_with_detector": dict(sorted(fired.items())),
                 "passes": sum(1 for t in traces if t.run.grade_passed),
                 "cost_usd": round(sum(t.run.cost_usd or 0 for t in traces), 6),
             }
         )
-    clean = load_traces(clean_dir)
+    clean = [t for d in clean_dirs for t in load_traces(d)]
     clean_found = [f for t in clean for f in run_detectors(t)]
     total_findings += len(clean_found)
     runs = sum(r["runs"] for r in per_fault)
@@ -163,10 +172,11 @@ def score(
 def render(payload: dict[str, Any]) -> str:
     s, c = payload["summary"], payload["clean"]
     out = [
-        "# Fault study: detector precision and recall",
+        f"# {payload.get('title', 'Fault study: detector precision and recall')}",
         "",
         f"Model: {', '.join(payload['models'])}. Date: {payload['date']}. Commit: "
-        f"{payload['git_commit']}. Labels written 2026-12-23 before any run. Run-level, strict "
+        f"{payload['git_commit']}. Labels written {payload.get('labelled_on', '2026-12-23')} "
+        "before any run. Run-level, strict "
         "(primary labels); lenient precision also accepts each fault's also_possible labels.",
         "",
         f"- Recall, run level (every run of a fault counts as faulty): {s['recall_runs']}.",
@@ -198,6 +208,17 @@ def render(payload: dict[str, Any]) -> str:
         for r in payload["rows"]
         if r.get("by_construction")
     ]
+    if payload.get("study") == "fault-study-v2":
+        out += [
+            "",
+            "v2 was designed after seeing v1 (evals/faults_v2/README.md). Each fault's label "
+            "rule decides from the trace whether the fault was present; rule-level recall "
+            "counts only those runs. For v2 the exposed-runs column equals the label rule.",
+            "",
+            "Misses and false alarms are listed as measured.",
+            "",
+        ]
+        return "\n".join(out)
     out += [
         "",
         "Partly true by construction (labels and planted faults were fixed before any run "
@@ -222,7 +243,7 @@ def render(payload: dict[str, Any]) -> str:
 
 def write_scores(
     faults_root: Path,
-    clean_dir: Path,
+    clean_dir: Path | list[Path],
     labels_dir: Path,
     out_dir: Path,
     git_commit: str = "unknown",
@@ -233,12 +254,26 @@ def write_scores(
     fault_dirs = {d.name: d for d in faults_root.iterdir() if d.is_dir() and d.name in labels}
     if not fault_dirs:
         raise FileNotFoundError(f"no fault run directories in {faults_root}")
-    body = score(fault_dirs, clean_dir, labels)
-    all_traces = [t for d in [*fault_dirs.values(), clean_dir] for t in load_traces(d)]
+    clean_dirs = clean_dir if isinstance(clean_dir, list) else [clean_dir]
+    v2 = any(lab.get("study") == "fault-study-v2" for lab in labels.values())
+    extra: dict[str, Any] = {}
+    if v2:
+        from doctor.faultscore_v2 import label_rules
+
+        rules = label_rules()
+        body = score(fault_dirs, clean_dirs, labels, rules, {k: v[1] for k, v in rules.items()}, {})
+        extra = {
+            "title": "Fault study v2: detector precision and recall",
+            "labelled_on": "2026-12-24",
+        }
+    else:
+        body = score(fault_dirs, clean_dirs, labels)
+    all_traces = [t for d in [*fault_dirs.values(), *clean_dirs] for t in load_traces(d)]
     cost = round(sum(t.run.cost_usd or 0 for t in all_traces if t.run.config_id != "baseline"), 6)
     date = datetime.now(UTC).strftime("%Y-%m-%d")
     payload = {
-        "study": "fault-study",
+        **extra,
+        "study": "fault-study-v2" if v2 else "fault-study",
         "script": "doctor score-faults",
         "git_commit": git_commit,
         "date": date,
