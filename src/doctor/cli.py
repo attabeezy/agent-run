@@ -78,6 +78,7 @@ def cmd_record(args: argparse.Namespace) -> int:
         out=args.out,
         model=args.model,
         max_budget_usd=args.max_budget_usd,
+        task_ids=args.task_ids.split(",") if args.task_ids else None,
     )
 
 
@@ -96,6 +97,7 @@ def cmd_eval(args: argparse.Namespace) -> int:
         split=args.split.replace("-", "_"),
         model=args.model,
         max_budget_usd=args.max_budget_usd,
+        task_ids=args.task_ids.split(",") if args.task_ids else None,
         stop_total_usd=args.stop_at_usd,
         abort_after_runs=args.abort_after_runs,
         abort_mean_usd=args.abort_mean_usd,
@@ -203,6 +205,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--out", help="Output directory (default: runs/<timestamp>).")
     p.add_argument("--max-budget-usd", type=float, help="Override the per-run budget.")
+    p.add_argument("--task-ids", help="Comma list of task ids within the split.")
     p.add_argument("--live", action="store_true", help="Make real API calls (costs money).")
     p.set_defaults(func=cmd_record)
 
@@ -222,6 +225,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--model", choices=["claude-haiku-5-5", "claude-sonnet-5-5"])
     p.add_argument("--max-budget-usd", type=float, help="Override the per-run budget.")
+    p.add_argument("--task-ids", help="Comma list of task ids within the split.")
     p.add_argument("--live", action="store_true", help="Make real API calls (costs money).")
     p.add_argument("--stop-at-usd", type=float, help="Hard stop on the ledger total.")
     p.add_argument("--abort-after-runs", type=int, help="Check mean cost after N runs...")

@@ -71,7 +71,7 @@ def test_eval_dry_run(capsys, tmp_path):
     )
     assert rc == 0
     out = capsys.readouterr().out
-    assert "runs=78" in out and "dry run" in out
+    assert "runs=108" in out and "dry run" in out
 
 
 def test_eval_live_with_fake_query(tmp_path, monkeypatch):
@@ -114,7 +114,7 @@ def test_eval_refuses_when_worst_case_exceeds_cap(tmp_path, monkeypatch):
         ledger=tmp_path / "l.csv",
         query_fn=fake_query,
     )
-    assert rc == 2  # 9 configs x 39 runs x $0.05 = $17.55 > $9
+    assert rc == 2  # 9 configs x 54 runs x $0.05 = $24.30 > $9
 
 
 def test_eval_budget_override_fits_fault_study(capsys, tmp_path):
@@ -133,7 +133,7 @@ def test_eval_budget_override_fits_fault_study(capsys, tmp_path):
         ]
     )
     assert rc == 0
-    assert "runs=351 worst case $3.51" in capsys.readouterr().out
+    assert "runs=486 worst case $4.86" in capsys.readouterr().out
 
 
 def test_guard_hard_stop_and_abort(tmp_path, monkeypatch):
@@ -195,3 +195,30 @@ def test_budget_override_reaches_live_options(tmp_path, monkeypatch):
         max_budget_usd=0.01,
     )
     assert rc == 0 and seen == [0.01, 0.01]
+
+
+def test_task_ids_filter_and_projection_abort(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-not-a-key")
+    rc = main(["eval", "--study", "s", "--repo", str(tmp_path), "--task-ids", "h01,h02"])
+    assert rc == 0 and "runs=6" in capsys.readouterr().out
+    # 4 planned runs at $0.000731; after 2 the projection is $0.002924 > stop $0.0025
+    rc = eval_command(
+        "repo_qa",
+        TASKS,
+        ["baseline"],
+        study="p",
+        live=True,
+        repo=str(tmp_path),
+        reps=1,
+        limit=4,
+        ledger=tmp_path / "l.csv",
+        query_fn=fake_query,
+        env_file=tmp_path / "none.env",
+        runs_root=tmp_path / "r",
+        results_root=tmp_path / "res",
+        max_budget_usd=0.0001,
+        stop_total_usd=0.0025,
+        abort_after_runs=2,
+    )
+    assert rc == 3
+    assert "projected ledger" in capsys.readouterr().err

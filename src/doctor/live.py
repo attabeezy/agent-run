@@ -123,6 +123,7 @@ class SpendGuard:
     spent: float = 0.0
     costs: list[float] = field(default_factory=list)
     harness_errors: int = 0
+    planned_runs: int | None = None
 
     def before_run(self, max_budget_usd: float) -> None:
         if self.stop_total_usd is not None and (
@@ -142,6 +143,18 @@ class SpendGuard:
             if mean > self.abort_mean_usd:
                 raise SweepStopped(
                     f"abort: first {n} runs averaged ${mean:.6f} > ${self.abort_mean_usd:.6f}"
+                )
+        if n and self.planned_runs and self.stop_total_usd is not None and len(self.costs) == n:
+            mean = sum(self.costs) / n
+            projected = self.ledger_start + self.spent + mean * (self.planned_runs - n)
+            print(
+                f"projection after {n} runs: ledger ${projected:.4f} at sweep end "
+                f"(stop ${self.stop_total_usd})",
+                file=sys.stderr,
+            )
+            if projected > self.stop_total_usd:
+                raise SweepStopped(
+                    f"abort: projected ledger ${projected:.4f} > stop ${self.stop_total_usd}"
                 )
 
 
@@ -172,6 +185,7 @@ def make_plan(
     split: str,
     model: str | None = None,
     max_budget_usd: float | None = None,
+    task_ids: list[str] | None = None,
 ) -> tuple[Plan, Any]:
     if agent != "repo_qa":
         raise ValueError(f"unknown agent {agent!r}; available: repo_qa")
@@ -184,6 +198,11 @@ def make_plan(
             raise ValueError("max_budget_usd must be in (0, 1]")
         cfg.max_budget_usd = max_budget_usd
     tasks = load_tasks(tasks_path, split=split)
+    if task_ids:
+        unknown = set(task_ids) - {t["id"] for t in tasks}
+        if unknown:
+            raise ValueError(f"task ids not in split: {sorted(unknown)}")
+        tasks = [t for t in tasks if t["id"] in set(task_ids)]
     if limit:
         tasks = tasks[:limit]
     return Plan(agent, cfg.config_id, cfg.model, tasks, reps, cfg.max_budget_usd), cfg
@@ -318,6 +337,7 @@ def record_command(
     env_file: Path | None = None,
     model: str | None = None,
     max_budget_usd: float | None = None,
+    task_ids: list[str] | None = None,
     guard: SpendGuard | None = None,
 ) -> int:
     import asyncio
@@ -331,6 +351,7 @@ def record_command(
         split,
         model=model,
         max_budget_usd=max_budget_usd,
+        task_ids=task_ids,
     )
     ledger = ledger or REPO_ROOT / "ledger.csv"
     spent = ledger_total(ledger)
@@ -403,6 +424,7 @@ def eval_command(
     runs_root: Path | None = None,
     results_root: Path | None = None,
     max_budget_usd: float | None = None,
+    task_ids: list[str] | None = None,
     stop_total_usd: float | None = None,
     abort_after_runs: int | None = None,
     abort_mean_usd: float | None = None,
@@ -422,6 +444,7 @@ def eval_command(
             split,
             model=model,
             max_budget_usd=max_budget_usd,
+            task_ids=task_ids,
         )[0]
         for c in configs
     ]
@@ -448,6 +471,7 @@ def eval_command(
         stop_total_usd=stop_total_usd,
         abort_after_runs=abort_after_runs,
         abort_mean_usd=abort_mean_usd,
+        planned_runs=sum(p.runs for p in plans),
     )
     for c in configs:
         out = runs_root / study / c
@@ -466,6 +490,7 @@ def eval_command(
             env_file=env_file,
             model=model,
             max_budget_usd=max_budget_usd,
+            task_ids=task_ids,
             guard=guard,
         )
         if any(out.glob("*.jsonl")):
