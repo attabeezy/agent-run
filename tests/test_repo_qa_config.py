@@ -67,7 +67,7 @@ def test_unimplemented_expected_detector_is_flagged():
 
 
 def test_tasks_file_shape():
-    assert 15 <= len(TASKS) <= 20
+    assert 15 <= len(TASKS) <= 25
     assert len({t["id"] for t in TASKS}) == len(TASKS)
     assert sum(t["held_out"] for t in TASKS) == 5
     for t in TASKS:

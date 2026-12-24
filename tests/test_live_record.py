@@ -23,7 +23,7 @@ def test_dry_run_makes_no_calls(tmp_path, capsys):
     rc = main(["record", "--agent", "repo_qa", "--tasks", TASKS, "--repo", str(tmp_path)])
     assert rc == 0
     out = capsys.readouterr().out
-    assert "dry run" in out and "tasks=13" in out
+    assert "dry run" in out and "tasks=18" in out
 
 
 def test_live_path_with_fake_query(tmp_path, monkeypatch):
@@ -107,9 +107,9 @@ def test_task_splits():
 
     dev = load_tasks(TASKS)
     held = load_tasks(TASKS, split="held_out")
-    assert len(dev) == 13 and not any(t["held_out"] for t in dev)
+    assert len(dev) == 18 and not any(t["held_out"] for t in dev)
     assert [t["id"] for t in held] == ["t02", "t06", "t12", "t14", "t17"]
-    assert len(load_tasks(TASKS, split="all")) == 18
+    assert len(load_tasks(TASKS, split="all")) == 23
 
 
 def test_held_out_eval_runs_only_held_out_and_labels_study(tmp_path, monkeypatch):
