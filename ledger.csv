@@ -9,3 +9,4 @@ timestamp,project,script,provider,model,calls,input_tokens,output_tokens,cache_r
 2026-12-24T06:08:03.079260+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,39,48207,13923,213146,105148,0.027057,result_message,F6_stale_result_hint F6_stale_result_hint
 2026-12-24T06:15:13.550560+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,39,48199,11829,205324,63997,0.020787,result_message,F7_no_verification F7_no_verification
 2026-12-24T06:23:04.363888+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,39,48221,14180,207787,112253,0.028022,result_message,F8_pagination_without_cursor F8_pagination_without_cursor
+2026-12-24T06:27:16.007184+00:00,agent-run,scripts/d5_probe.py,anthropic,claude-haiku-5-5,1,1263,248,1854,1987,0.000517,result_message,d5-probe real schema validation error

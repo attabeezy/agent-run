@@ -1,0 +1,62 @@
+{
+  "study": "d5-probe",
+  "name": "real-validation-error",
+  "script": "doctor results d5-probe --study d5-probe --name real-validation-error",
+  "git_commit": "341ff9b-dirty",
+  "date": "2026-12-24",
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "provider": "anthropic",
+  "n_tasks": 1,
+  "n_runs_per_task": 1,
+  "arms": [
+    "d5-probe"
+  ],
+  "frozen": false,
+  "held_out": false,
+  "cost_usd": 0.000517,
+  "rows": [
+    {
+      "run_id": "d5-probe-0",
+      "task_id": "d5-probe",
+      "config_id": "d5-probe",
+      "model": "claude-haiku-5-5",
+      "outcome": "ungraded",
+      "passed": null,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 3351,
+      "cost_usd": 0.000517215,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 231,
+        "cache_read_input_tokens": 1854,
+        "cache_creation_input_tokens": 1987
+      },
+      "billed_usage": {
+        "input_tokens": 1263,
+        "output_tokens": 248,
+        "cache_read_input_tokens": 1854,
+        "cache_creation_input_tokens": 1987
+      },
+      "findings": [
+        "D5"
+      ]
+    }
+  ],
+  "summary": {
+    "runs": 1,
+    "passes": 0,
+    "pass": "0 of 1",
+    "cost_total_usd": 0.000517,
+    "cost_mean_usd": 0.000517,
+    "cost_max_usd": 0.000517,
+    "turns_median": 2,
+    "turns_max": 2,
+    "latency_ms_median": 3351,
+    "latency_ms_max": 3351,
+    "runs_with_findings": 1
+  }
+}
