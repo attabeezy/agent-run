@@ -27,6 +27,21 @@ Checks:
 - Later runs read the system prefix from cache written by earlier runs (cache read on
   turn 1 of t03 to t07), so back-to-back runs are cheaper than isolated ones.
 
+Reproduce the repricing and prefix figures: `uv run python scripts/cost_checks.py
+results/probe-5/raw`. probe-5 ran at commit 77d186a's parent tree, before f8b8771 (pinned
+run_tests dependencies, per-model budgets); the baseline prompt and tools were unchanged.
+
+## Measured at scale (2026-12-23/24)
+
+| sweep | runs | total | mean per run | max per run |
+| --- | --- | --- | --- | --- |
+| baseline, 13 tasks x 3 | 39 | $0.026968 | $0.000691 | $0.001985 |
+| fault study, 8 faults x 13 x 3 | 312 | $0.228699 | $0.000733 | $0.003230 |
+
+Faulty runs cost about 1.06x baseline on average, not the 3x assumed above; the early-abort
+check (first 20 faulty runs above 3x baseline mean) did not trigger. Sources:
+`results/baseline-sweep/`, `results/fault-study/F*.md`, ledger.csv.
+
 ## Ledger note
 
 The first ledger row (2026-12-23T21:57:39Z, note `probe-5 baseline`) was written before
