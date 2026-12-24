@@ -28,7 +28,7 @@ Checks:
   turn 1 of t03 to t07), so back-to-back runs are cheaper than isolated ones.
 
 Reproduce the repricing and prefix figures: `uv run python scripts/cost_checks.py
-results/probe-5/raw`. probe-5 ran at commit 77d186a's parent tree, before f8b8771 (pinned
+results/probe-5/raw`. probe-5 ran at f0b81fd, before f8b8771 (pinned
 run_tests dependencies, per-model budgets); the baseline prompt and tools were unchanged.
 
 ## Measured at scale (2026-12-23/24)
