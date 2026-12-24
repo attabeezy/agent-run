@@ -42,7 +42,7 @@ D5_PATTERN = re.compile(
     r"|is a required property|missing required|required (argument|parameter|field)"
     r"|unexpected (keyword )?argument|unknown (argument|parameter|field)"
     r"|is not of type|must be (an? )?(integer|string|number|boolean|array|object)"
-    r"|additional properties are not allowed|does not match",
+    r"|additional properties are not allowed|does not match '|does not match the required format",
     re.IGNORECASE,
 )
 # D9: an answer that admits failure or uncertainty does not count as claiming success.

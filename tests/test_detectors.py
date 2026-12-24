@@ -179,3 +179,12 @@ def test_parallel_identical_calls_are_not_repeats_or_retries():
 def test_d6_limit_evidence_names_turn_units():
     (f,) = detect_d6(t("d6_limit"))
     assert "SDK num_turns 8 of max_turns 8" in f.evidence[0] and "model turns" in f.evidence[0]
+
+
+def test_d5_pattern_is_narrow():
+    from doctor.detectors import D5_PATTERN
+
+    assert D5_PATTERN.search("Input validation error: 'path' is a required property")
+    assert D5_PATTERN.search("'abc' does not match '^[0-9]+$'")
+    assert D5_PATTERN.search("Input validation error: range does not match the required format")
+    assert not D5_PATTERN.search("path pattern does not match any file")
