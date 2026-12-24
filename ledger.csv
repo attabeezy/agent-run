@@ -1,3 +1,11 @@
 timestamp,project,script,provider,model,calls,input_tokens,output_tokens,cache_read_tokens,cache_write_tokens,cost_usd,cost_source,note
 2026-12-23T21:57:39.166067+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,5,30,1959,29025,16165,0.003974,result_message,probe-5 baseline
 2026-12-23T22:15:00.372268+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,39,46981,13466,221864,106549,0.026968,result_message,baseline baseline
+2026-12-23T22:22:38.104341+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,39,48199,13234,157558,107184,0.026410,result_message,F1_vague_descriptions F1_vague_descriptions
+2026-12-23T22:30:11.920432+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,39,48217,14357,329229,134846,0.032148,result_message,F2_unpaginated_results F2_unpaginated_results
+2026-12-23T22:38:33.397305+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,39,48211,13885,225465,113372,0.028190,result_message,F3_unhelpful_errors F3_unhelpful_errors
+2026-12-23T22:47:57.008170+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,39,48243,18094,285680,153960,0.035973,result_message,F4_missing_stop_condition F4_missing_stop_condition
+2026-12-24T06:00:19.694170+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,39,47113,24213,470382,68715,0.030111,result_message,F5_undocumented_argument_format F5_undocumented_argument_format
+2026-12-24T06:08:03.079260+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,39,48207,13923,213146,105148,0.027057,result_message,F6_stale_result_hint F6_stale_result_hint
+2026-12-24T06:15:13.550560+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,39,48199,11829,205324,63997,0.020787,result_message,F7_no_verification F7_no_verification
+2026-12-24T06:23:04.363888+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,39,48221,14180,207787,112253,0.028022,result_message,F8_pagination_without_cursor F8_pagination_without_cursor

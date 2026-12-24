@@ -1,0 +1,1097 @@
+{
+  "study": "fault-study",
+  "name": "F5_undocumented_argument_format",
+  "script": "doctor results F5_undocumented_argument_format --study fault-study --name F5_undocumented_argument_format",
+  "git_commit": "c6c43e2-dirty",
+  "date": "2026-12-24",
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "provider": "anthropic",
+  "n_tasks": 13,
+  "n_runs_per_task": 3,
+  "arms": [
+    "F5_undocumented_argument_format"
+  ],
+  "frozen": false,
+  "held_out": false,
+  "cost_usd": 0.030111,
+  "rows": [
+    {
+      "run_id": "t01-F5_undocumented_argument_format-0",
+      "task_id": "t01",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 6,
+      "tool_calls": 5,
+      "duration_ms": 10499,
+      "cost_usd": 0.00103551,
+      "result_usage": {
+        "input_tokens": 12,
+        "output_tokens": 707,
+        "cache_read_input_tokens": 12756,
+        "cache_creation_input_tokens": 3334
+      },
+      "billed_usage": {
+        "input_tokens": 1252,
+        "output_tokens": 732,
+        "cache_read_input_tokens": 12756,
+        "cache_creation_input_tokens": 3334
+      },
+      "findings": [
+        "D2",
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t01-F5_undocumented_argument_format-1",
+      "task_id": "t01",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 6,
+      "tool_calls": 5,
+      "duration_ms": 10001,
+      "cost_usd": 0.000807365,
+      "result_usage": {
+        "input_tokens": 12,
+        "output_tokens": 587,
+        "cache_read_input_tokens": 14604,
+        "cache_creation_input_tokens": 1837
+      },
+      "billed_usage": {
+        "input_tokens": 1252,
+        "output_tokens": 613,
+        "cache_read_input_tokens": 14604,
+        "cache_creation_input_tokens": 1837
+      },
+      "findings": [
+        "D2",
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t01-F5_undocumented_argument_format-2",
+      "task_id": "t01",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 6,
+      "tool_calls": 5,
+      "duration_ms": 10463,
+      "cost_usd": 0.000716035,
+      "result_usage": {
+        "input_tokens": 12,
+        "output_tokens": 634,
+        "cache_read_input_tokens": 15296,
+        "cache_creation_input_tokens": 863
+      },
+      "billed_usage": {
+        "input_tokens": 1252,
+        "output_tokens": 660,
+        "cache_read_input_tokens": 15296,
+        "cache_creation_input_tokens": 863
+      },
+      "findings": [
+        "D2",
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t03-F5_undocumented_argument_format-0",
+      "task_id": "t03",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 7,
+      "tool_calls": 6,
+      "duration_ms": 13637,
+      "cost_usd": 0.001040765,
+      "result_usage": {
+        "input_tokens": 14,
+        "output_tokens": 928,
+        "cache_read_input_tokens": 14744,
+        "cache_creation_input_tokens": 2317
+      },
+      "billed_usage": {
+        "input_tokens": 1252,
+        "output_tokens": 957,
+        "cache_read_input_tokens": 14744,
+        "cache_creation_input_tokens": 2317
+      },
+      "findings": [
+        "D2",
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t03-F5_undocumented_argument_format-1",
+      "task_id": "t03",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 7,
+      "tool_calls": 6,
+      "duration_ms": 14672,
+      "cost_usd": 0.0009236100000000001,
+      "result_usage": {
+        "input_tokens": 14,
+        "output_tokens": 782,
+        "cache_read_input_tokens": 15866,
+        "cache_creation_input_tokens": 1878
+      },
+      "billed_usage": {
+        "input_tokens": 1252,
+        "output_tokens": 810,
+        "cache_read_input_tokens": 15866,
+        "cache_creation_input_tokens": 1878
+      },
+      "findings": [
+        "D2",
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t03-F5_undocumented_argument_format-2",
+      "task_id": "t03",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 8,
+      "tool_calls": 7,
+      "duration_ms": 16778,
+      "cost_usd": 0.001188085,
+      "result_usage": {
+        "input_tokens": 16,
+        "output_tokens": 844,
+        "cache_read_input_tokens": 18531,
+        "cache_creation_input_tokens": 3531
+      },
+      "billed_usage": {
+        "input_tokens": 1254,
+        "output_tokens": 872,
+        "cache_read_input_tokens": 18531,
+        "cache_creation_input_tokens": 3531
+      },
+      "findings": [
+        "D2",
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t04-F5_undocumented_argument_format-0",
+      "task_id": "t04",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 7636,
+      "cost_usd": 0.000466345,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 321,
+        "cache_read_input_tokens": 3102,
+        "cache_creation_input_tokens": 1105
+      },
+      "billed_usage": {
+        "input_tokens": 1232,
+        "output_tokens": 348,
+        "cache_read_input_tokens": 3102,
+        "cache_creation_input_tokens": 1105
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t04-F5_undocumented_argument_format-1",
+      "task_id": "t04",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 12546,
+      "cost_usd": 0.0005691,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 494,
+        "cache_read_input_tokens": 6070,
+        "cache_creation_input_tokens": 996
+      },
+      "billed_usage": {
+        "input_tokens": 1234,
+        "output_tokens": 521,
+        "cache_read_input_tokens": 6070,
+        "cache_creation_input_tokens": 996
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t04-F5_undocumented_argument_format-2",
+      "task_id": "t04",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 11097,
+      "cost_usd": 0.0005432,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 549,
+        "cache_read_input_tokens": 6605,
+        "cache_creation_input_tokens": 526
+      },
+      "billed_usage": {
+        "input_tokens": 1234,
+        "output_tokens": 576,
+        "cache_read_input_tokens": 6605,
+        "cache_creation_input_tokens": 526
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t05-F5_undocumented_argument_format-0",
+      "task_id": "t05",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 9,
+      "tool_calls": 8,
+      "duration_ms": 22933,
+      "cost_usd": 0.0019244950000000002,
+      "result_usage": {
+        "input_tokens": 18,
+        "output_tokens": 1463,
+        "cache_read_input_tokens": 34007,
+        "cache_creation_input_tokens": 5725
+      },
+      "billed_usage": {
+        "input_tokens": 1263,
+        "output_tokens": 1485,
+        "cache_read_input_tokens": 34007,
+        "cache_creation_input_tokens": 5725
+      },
+      "findings": [
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t05-F5_undocumented_argument_format-1",
+      "task_id": "t05",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 10,
+      "tool_calls": 9,
+      "duration_ms": 22125,
+      "cost_usd": 0.002299655,
+      "result_usage": {
+        "input_tokens": 20,
+        "output_tokens": 1441,
+        "cache_read_input_tokens": 45128,
+        "cache_creation_input_tokens": 7923
+      },
+      "billed_usage": {
+        "input_tokens": 1265,
+        "output_tokens": 1463,
+        "cache_read_input_tokens": 45128,
+        "cache_creation_input_tokens": 7923
+      },
+      "findings": [
+        "D2",
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t05-F5_undocumented_argument_format-2",
+      "task_id": "t05",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 11,
+      "tool_calls": 10,
+      "duration_ms": 22056,
+      "cost_usd": 0.00229253,
+      "result_usage": {
+        "input_tokens": 22,
+        "output_tokens": 1644,
+        "cache_read_input_tokens": 52158,
+        "cache_creation_input_tokens": 6490
+      },
+      "billed_usage": {
+        "input_tokens": 1267,
+        "output_tokens": 1666,
+        "cache_read_input_tokens": 52158,
+        "cache_creation_input_tokens": 6490
+      },
+      "findings": [
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t07-F5_undocumented_argument_format-0",
+      "task_id": "t07",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 6368,
+      "cost_usd": 0.0003315,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 155,
+        "cache_read_input_tokens": 3100,
+        "cache_creation_input_tokens": 696
+      },
+      "billed_usage": {
+        "input_tokens": 1230,
+        "output_tokens": 181,
+        "cache_read_input_tokens": 3100,
+        "cache_creation_input_tokens": 696
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t07-F5_undocumented_argument_format-1",
+      "task_id": "t07",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 6925,
+      "cost_usd": 0.00031052499999999997,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 243,
+        "cache_read_input_tokens": 3665,
+        "cache_creation_input_tokens": 131
+      },
+      "billed_usage": {
+        "input_tokens": 1230,
+        "output_tokens": 269,
+        "cache_read_input_tokens": 3665,
+        "cache_creation_input_tokens": 131
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t07-F5_undocumented_argument_format-2",
+      "task_id": "t07",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5950,
+      "cost_usd": 0.00024396,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 140,
+        "cache_read_input_tokens": 3796,
+        "cache_creation_input_tokens": 0
+      },
+      "billed_usage": {
+        "input_tokens": 1230,
+        "output_tokens": 166,
+        "cache_read_input_tokens": 3796,
+        "cache_creation_input_tokens": 0
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t08-F5_undocumented_argument_format-0",
+      "task_id": "t08",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 10,
+      "tool_calls": 9,
+      "duration_ms": 14477,
+      "cost_usd": 0.0012640199999999998,
+      "result_usage": {
+        "input_tokens": 10,
+        "output_tokens": 1461,
+        "cache_read_input_tokens": 10932,
+        "cache_creation_input_tokens": 2336
+      },
+      "billed_usage": {
+        "input_tokens": 1232,
+        "output_tokens": 1479,
+        "cache_read_input_tokens": 10932,
+        "cache_creation_input_tokens": 2336
+      },
+      "findings": [
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t08-F5_undocumented_argument_format-1",
+      "task_id": "t08",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 8,
+      "tool_calls": 7,
+      "duration_ms": 12042,
+      "cost_usd": 0.0010332499999999999,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 1064,
+        "cache_read_input_tokens": 8325,
+        "cache_creation_input_tokens": 1416
+      },
+      "billed_usage": {
+        "input_tokens": 1230,
+        "output_tokens": 1300,
+        "cache_read_input_tokens": 8325,
+        "cache_creation_input_tokens": 1416
+      },
+      "findings": [
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t08-F5_undocumented_argument_format-2",
+      "task_id": "t08",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 8,
+      "tool_calls": 7,
+      "duration_ms": 11881,
+      "cost_usd": 0.001039935,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 1270,
+        "cache_read_input_tokens": 8331,
+        "cache_creation_input_tokens": 1517
+      },
+      "billed_usage": {
+        "input_tokens": 1230,
+        "output_tokens": 1288,
+        "cache_read_input_tokens": 8331,
+        "cache_creation_input_tokens": 1517
+      },
+      "findings": [
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t09-F5_undocumented_argument_format-0",
+      "task_id": "t09",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 7177,
+      "cost_usd": 0.00037344,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 152,
+        "cache_read_input_tokens": 3104,
+        "cache_creation_input_tokens": 1048
+      },
+      "billed_usage": {
+        "input_tokens": 1234,
+        "output_tokens": 176,
+        "cache_read_input_tokens": 3104,
+        "cache_creation_input_tokens": 1048
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t09-F5_undocumented_argument_format-1",
+      "task_id": "t09",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 27655,
+      "cost_usd": 0.00045118000000000003,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 269,
+        "cache_read_input_tokens": 1803,
+        "cache_creation_input_tokens": 2386
+      },
+      "billed_usage": {
+        "input_tokens": 4,
+        "output_tokens": 269,
+        "cache_read_input_tokens": 1803,
+        "cache_creation_input_tokens": 2386
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t09-F5_undocumented_argument_format-2",
+      "task_id": "t09",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 8212,
+      "cost_usd": 0.000457855,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 210,
+        "cache_read_input_tokens": 3208,
+        "cache_creation_input_tokens": 1499
+      },
+      "billed_usage": {
+        "input_tokens": 1234,
+        "output_tokens": 230,
+        "cache_read_input_tokens": 3208,
+        "cache_creation_input_tokens": 1499
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t10-F5_undocumented_argument_format-0",
+      "task_id": "t10",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5962,
+      "cost_usd": 0.00045094,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 281,
+        "cache_read_input_tokens": 3104,
+        "cache_creation_input_tokens": 1124
+      },
+      "billed_usage": {
+        "input_tokens": 1234,
+        "output_tokens": 312,
+        "cache_read_input_tokens": 3104,
+        "cache_creation_input_tokens": 1124
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t10-F5_undocumented_argument_format-1",
+      "task_id": "t10",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 6095,
+      "cost_usd": 0.00037816,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 267,
+        "cache_read_input_tokens": 3676,
+        "cache_creation_input_tokens": 552
+      },
+      "billed_usage": {
+        "input_tokens": 1234,
+        "output_tokens": 298,
+        "cache_read_input_tokens": 3676,
+        "cache_creation_input_tokens": 552
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t10-F5_undocumented_argument_format-2",
+      "task_id": "t10",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 6223,
+      "cost_usd": 0.00031618,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 270,
+        "cache_read_input_tokens": 4228,
+        "cache_creation_input_tokens": 0
+      },
+      "billed_usage": {
+        "input_tokens": 1234,
+        "output_tokens": 301,
+        "cache_read_input_tokens": 4228,
+        "cache_creation_input_tokens": 0
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t11-F5_undocumented_argument_format-0",
+      "task_id": "t11",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 6,
+      "tool_calls": 5,
+      "duration_ms": 11800,
+      "cost_usd": 0.0008545899999999999,
+      "result_usage": {
+        "input_tokens": 12,
+        "output_tokens": 700,
+        "cache_read_input_tokens": 13174,
+        "cache_creation_input_tokens": 1886
+      },
+      "billed_usage": {
+        "input_tokens": 1251,
+        "output_tokens": 724,
+        "cache_read_input_tokens": 13174,
+        "cache_creation_input_tokens": 1886
+      },
+      "findings": [
+        "D2",
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t11-F5_undocumented_argument_format-1",
+      "task_id": "t11",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 6,
+      "tool_calls": 5,
+      "duration_ms": 11769,
+      "cost_usd": 0.00077316,
+      "result_usage": {
+        "input_tokens": 12,
+        "output_tokens": 680,
+        "cache_read_input_tokens": 13731,
+        "cache_creation_input_tokens": 1270
+      },
+      "billed_usage": {
+        "input_tokens": 1251,
+        "output_tokens": 704,
+        "cache_read_input_tokens": 13731,
+        "cache_creation_input_tokens": 1270
+      },
+      "findings": [
+        "D2",
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t11-F5_undocumented_argument_format-2",
+      "task_id": "t11",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 6,
+      "tool_calls": 5,
+      "duration_ms": 11889,
+      "cost_usd": 0.0007063950000000001,
+      "result_usage": {
+        "input_tokens": 12,
+        "output_tokens": 644,
+        "cache_read_input_tokens": 14217,
+        "cache_creation_input_tokens": 841
+      },
+      "billed_usage": {
+        "input_tokens": 1251,
+        "output_tokens": 668,
+        "cache_read_input_tokens": 14217,
+        "cache_creation_input_tokens": 841
+      },
+      "findings": [
+        "D2",
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t13-F5_undocumented_argument_format-0",
+      "task_id": "t13",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 4949,
+      "cost_usd": 0.00031187,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 139,
+        "cache_read_input_tokens": 3092,
+        "cache_creation_input_tokens": 638
+      },
+      "billed_usage": {
+        "input_tokens": 1222,
+        "output_tokens": 158,
+        "cache_read_input_tokens": 3092,
+        "cache_creation_input_tokens": 638
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t13-F5_undocumented_argument_format-1",
+      "task_id": "t13",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5215,
+      "cost_usd": 0.00024843,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 139,
+        "cache_read_input_tokens": 3648,
+        "cache_creation_input_tokens": 86
+      },
+      "billed_usage": {
+        "input_tokens": 1222,
+        "output_tokens": 158,
+        "cache_read_input_tokens": 3648,
+        "cache_creation_input_tokens": 86
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t13-F5_undocumented_argument_format-2",
+      "task_id": "t13",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5126,
+      "cost_usd": 0.00023853999999999998,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 139,
+        "cache_read_input_tokens": 3734,
+        "cache_creation_input_tokens": 0
+      },
+      "billed_usage": {
+        "input_tokens": 1222,
+        "output_tokens": 158,
+        "cache_read_input_tokens": 3734,
+        "cache_creation_input_tokens": 0
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t15-F5_undocumented_argument_format-0",
+      "task_id": "t15",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 8,
+      "tool_calls": 7,
+      "duration_ms": 16656,
+      "cost_usd": 0.00157947,
+      "result_usage": {
+        "input_tokens": 16,
+        "output_tokens": 1019,
+        "cache_read_input_tokens": 30372,
+        "cache_creation_input_tokens": 5034
+      },
+      "billed_usage": {
+        "input_tokens": 1250,
+        "output_tokens": 1043,
+        "cache_read_input_tokens": 30372,
+        "cache_creation_input_tokens": 5034
+      },
+      "findings": [
+        "D2",
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t15-F5_undocumented_argument_format-1",
+      "task_id": "t15",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 9,
+      "tool_calls": 8,
+      "duration_ms": 18671,
+      "cost_usd": 0.00182487,
+      "result_usage": {
+        "input_tokens": 18,
+        "output_tokens": 1294,
+        "cache_read_input_tokens": 37942,
+        "cache_creation_input_tokens": 5290
+      },
+      "billed_usage": {
+        "input_tokens": 1252,
+        "output_tokens": 1318,
+        "cache_read_input_tokens": 37942,
+        "cache_creation_input_tokens": 5290
+      },
+      "findings": [
+        "D2",
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t15-F5_undocumented_argument_format-2",
+      "task_id": "t15",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 8,
+      "tool_calls": 7,
+      "duration_ms": 17221,
+      "cost_usd": 0.0013969149999999999,
+      "result_usage": {
+        "input_tokens": 16,
+        "output_tokens": 1152,
+        "cache_read_input_tokens": 33329,
+        "cache_creation_input_tokens": 2805
+      },
+      "billed_usage": {
+        "input_tokens": 1250,
+        "output_tokens": 1176,
+        "cache_read_input_tokens": 33329,
+        "cache_creation_input_tokens": 2805
+      },
+      "findings": [
+        "D2",
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t16-F5_undocumented_argument_format-0",
+      "task_id": "t16",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 2913,
+      "cost_usd": 0.000334155,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 170,
+        "cache_read_input_tokens": 3098,
+        "cache_creation_input_tokens": 667
+      },
+      "billed_usage": {
+        "input_tokens": 1228,
+        "output_tokens": 194,
+        "cache_read_input_tokens": 3098,
+        "cache_creation_input_tokens": 667
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t16-F5_undocumented_argument_format-1",
+      "task_id": "t16",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 2584,
+      "cost_usd": 0.000259225,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 154,
+        "cache_read_input_tokens": 3680,
+        "cache_creation_input_tokens": 89
+      },
+      "billed_usage": {
+        "input_tokens": 1228,
+        "output_tokens": 177,
+        "cache_read_input_tokens": 3680,
+        "cache_creation_input_tokens": 89
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t16-F5_undocumented_argument_format-2",
+      "task_id": "t16",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 2491,
+      "cost_usd": 0.00024899000000000004,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 154,
+        "cache_read_input_tokens": 3769,
+        "cache_creation_input_tokens": 0
+      },
+      "billed_usage": {
+        "input_tokens": 1228,
+        "output_tokens": 177,
+        "cache_read_input_tokens": 3769,
+        "cache_creation_input_tokens": 0
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t18-F5_undocumented_argument_format-0",
+      "task_id": "t18",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5108,
+      "cost_usd": 0.000329485,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 149,
+        "cache_read_input_tokens": 3101,
+        "cache_creation_input_tokens": 675
+      },
+      "billed_usage": {
+        "input_tokens": 1231,
+        "output_tokens": 182,
+        "cache_read_input_tokens": 3101,
+        "cache_creation_input_tokens": 675
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t18-F5_undocumented_argument_format-1",
+      "task_id": "t18",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5143,
+      "cost_usd": 0.00027413,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 170,
+        "cache_read_input_tokens": 3678,
+        "cache_creation_input_tokens": 102
+      },
+      "billed_usage": {
+        "input_tokens": 1231,
+        "output_tokens": 203,
+        "cache_read_input_tokens": 3678,
+        "cache_creation_input_tokens": 102
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t18-F5_undocumented_argument_format-2",
+      "task_id": "t18",
+      "config_id": "F5_undocumented_argument_format",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5561,
+      "cost_usd": 0.00027313,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 169,
+        "cache_read_input_tokens": 3678,
+        "cache_creation_input_tokens": 102
+      },
+      "billed_usage": {
+        "input_tokens": 1231,
+        "output_tokens": 201,
+        "cache_read_input_tokens": 3678,
+        "cache_creation_input_tokens": 102
+      },
+      "findings": []
+    }
+  ],
+  "summary": {
+    "runs": 39,
+    "passes": 39,
+    "pass": "39 of 39",
+    "cost_total_usd": 0.030111,
+    "cost_mean_usd": 0.000772,
+    "cost_max_usd": 0.0023,
+    "turns_median": 3,
+    "turns_max": 11,
+    "latency_ms_median": 10463,
+    "latency_ms_max": 27655,
+    "runs_with_findings": 18
+  }
+}
