@@ -33,7 +33,8 @@ def git_commit() -> str:
             check=True,
         ).stdout.strip()
         dirty = subprocess.run(
-            ["git", "status", "--porcelain", "--untracked-files=no"],
+            # ledger.csv is appended by the sweep itself, so it does not count as dirty
+            ["git", "status", "--porcelain", "--untracked-files=no", "--", ".", ":!ledger.csv"],
             cwd=REPO_ROOT,
             capture_output=True,
             text=True,
