@@ -1,0 +1,148 @@
+{
+  "title": "Fault study v2: detector precision and recall",
+  "labelled_on": "2026-12-24",
+  "study": "fault-study-v2",
+  "script": "doctor score-faults",
+  "git_commit": "617aefb",
+  "date": "2026-12-25",
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "provider": "anthropic",
+  "n_tasks": 18,
+  "n_runs_per_task": 3,
+  "arms": [
+    "G1_stale_cache_unless_fresh",
+    "G2_answer_beyond_first_page",
+    "G3_intermittent_errors",
+    "G4_related_files_no_stop",
+    "clean (baseline)"
+  ],
+  "frozen": false,
+  "held_out": false,
+  "cost_usd": 0.167768,
+  "rows": [
+    {
+      "fault": "G1_stale_cache_unless_fresh",
+      "expected": [
+        "D9"
+      ],
+      "also_possible": [],
+      "expected_implemented": [
+        "D9"
+      ],
+      "runs": 54,
+      "detected_runs": 8,
+      "recall": "8 of 54 (15%)",
+      "fault_detected": true,
+      "label_rule": "exposed: at least one list_files, read_file or search call without fresh=true whose cached result differs from the result the current checkout gives for the same arguments (replayed after the run)",
+      "rule_runs": 38,
+      "rule_detected_runs": 8,
+      "rule_recall": "8 of 38 (21%)",
+      "by_construction": null,
+      "exposed_runs": 38,
+      "runs_with_detector": {
+        "D9": 8
+      },
+      "passes": 46,
+      "cost_usd": 0.054411
+    },
+    {
+      "fault": "G2_answer_beyond_first_page",
+      "expected": [
+        "D6"
+      ],
+      "also_possible": [
+        "D9"
+      ],
+      "expected_implemented": [
+        "D6"
+      ],
+      "runs": 54,
+      "detected_runs": 0,
+      "recall": "0 of 54 (0%)",
+      "fault_detected": false,
+      "label_rule": "exposed: at least one tool result was a non-final page (it offers a next page or a next start_line)",
+      "rule_runs": 36,
+      "rule_detected_runs": 0,
+      "rule_recall": "0 of 36 (0%)",
+      "by_construction": null,
+      "exposed_runs": 36,
+      "runs_with_detector": {},
+      "passes": 54,
+      "cost_usd": 0.034123
+    },
+    {
+      "fault": "G3_intermittent_errors",
+      "expected": [
+        "D2"
+      ],
+      "also_possible": [
+        "D6"
+      ],
+      "expected_implemented": [
+        "D2"
+      ],
+      "runs": 54,
+      "detected_runs": 6,
+      "recall": "6 of 54 (11%)",
+      "fault_detected": true,
+      "label_rule": "exposed: at least one tool result is the planted 503 error (the run made 3 or more tool calls)",
+      "rule_runs": 10,
+      "rule_detected_runs": 6,
+      "rule_recall": "6 of 10 (60%)",
+      "by_construction": null,
+      "exposed_runs": 10,
+      "runs_with_detector": {
+        "D2": 6
+      },
+      "passes": 54,
+      "cost_usd": 0.037893
+    },
+    {
+      "fault": "G4_related_files_no_stop",
+      "expected": [
+        "D6"
+      ],
+      "also_possible": [
+        "D1"
+      ],
+      "expected_implemented": [
+        "D6"
+      ],
+      "runs": 54,
+      "detected_runs": 0,
+      "recall": "0 of 54 (0%)",
+      "fault_detected": false,
+      "label_rule": "over-explored: the run made more than twice the median tool calls of the clean baseline runs of the same task (results/baseline-sweep and results/harder-tasks), or ended on error_max_turns or error_max_budget_usd",
+      "rule_runs": 0,
+      "rule_detected_runs": 0,
+      "rule_recall": "n/a",
+      "by_construction": null,
+      "exposed_runs": 0,
+      "runs_with_detector": {},
+      "passes": 54,
+      "cost_usd": 0.041341
+    }
+  ],
+  "clean": {
+    "runs": 54,
+    "findings": 0,
+    "by_detector": {},
+    "false_alarms_per_clean_run": 0.0,
+    "runs_with_any_finding": 0
+  },
+  "summary": {
+    "faulty_runs": 216,
+    "detected_runs": 14,
+    "recall_runs": "14 of 216 (6%)",
+    "recall_rule_level": "14 of 84 (17%)",
+    "faults_detected": "2 of 4",
+    "findings_total": 14,
+    "true_positive_findings": 14,
+    "precision": "14 of 14 (100%)",
+    "precision_lenient": "14 of 14 (100%)"
+  },
+  "name": "fault-study-v2",
+  "note": "Runs started at 2bc64ba (G1-G3) and c9c289e (G4); commits between them change no agent or tool code."
+}
