@@ -11,3 +11,8 @@ timestamp,project,script,provider,model,calls,input_tokens,output_tokens,cache_r
 2026-12-24T06:23:04.363888+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,39,48221,14180,207787,112253,0.028022,result_message,F8_pagination_without_cursor F8_pagination_without_cursor
 2026-12-24T06:27:16.007184+00:00,agent-run,scripts/d5_probe.py,anthropic,claude-haiku-5-5,1,1263,248,1854,1987,0.000517,result_message,d5-probe real schema validation error
 2026-12-24T06:44:20.893993+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,15,18558,7525,82473,35551,0.010887,result_message,baseline baseline
+2026-12-24T07:01:30.824638+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,54,66875,27424,645506,220455,0.054411,result_message,G1_stale_cache_unless_fresh G1_stale_cache_unless_fresh
+2026-12-24T07:13:11.632132+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,54,66859,26302,417570,80887,0.034123,result_message,G2_answer_beyond_first_page G2_answer_beyond_first_page
+2026-12-24T07:21:33.981049+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,54,66775,22480,322093,134033,0.037893,result_message,G3_intermittent_errors G3_intermittent_errors
+2026-12-24T07:24:00+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,17,21079,8109,115326,78641,0.017146,result_message,G4_related_files_no_stop partial: 17 runs before the stop; discarded and rerun
+2026-12-24T07:24:00+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,1,0,0,0,0,0.001000,estimate_upper,G4 t08-2 interrupted mid-run with no usage recorded; at most one call in flight

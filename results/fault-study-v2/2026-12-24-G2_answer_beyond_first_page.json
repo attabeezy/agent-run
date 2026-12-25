@@ -1,0 +1,1438 @@
+{
+  "study": "fault-study-v2",
+  "name": "G2_answer_beyond_first_page",
+  "script": "doctor results G2_answer_beyond_first_page --study fault-study-v2 --name G2_answer_beyond_first_page",
+  "git_commit": "071120b",
+  "date": "2026-12-24",
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "provider": "anthropic",
+  "n_tasks": 18,
+  "n_runs_per_task": 3,
+  "arms": [
+    "G2_answer_beyond_first_page"
+  ],
+  "frozen": false,
+  "held_out": false,
+  "cost_usd": 0.034123,
+  "rows": [
+    {
+      "run_id": "h01-G2_answer_beyond_first_page-0",
+      "task_id": "h01",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 8761,
+      "cost_usd": 0.00044730500000000005,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 352,
+        "cache_read_input_tokens": 3153,
+        "cache_creation_input_tokens": 819
+      },
+      "billed_usage": {
+        "input_tokens": 1239,
+        "output_tokens": 379,
+        "cache_read_input_tokens": 3153,
+        "cache_creation_input_tokens": 819
+      },
+      "findings": []
+    },
+    {
+      "run_id": "h01-G2_answer_beyond_first_page-1",
+      "task_id": "h01",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 8007,
+      "cost_usd": 0.00036104,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 328,
+        "cache_read_input_tokens": 3789,
+        "cache_creation_input_tokens": 174
+      },
+      "billed_usage": {
+        "input_tokens": 1239,
+        "output_tokens": 355,
+        "cache_read_input_tokens": 3789,
+        "cache_creation_input_tokens": 174
+      },
+      "findings": []
+    },
+    {
+      "run_id": "h01-G2_answer_beyond_first_page-2",
+      "task_id": "h01",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 8081,
+      "cost_usd": 0.00036154000000000004,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 329,
+        "cache_read_input_tokens": 3789,
+        "cache_creation_input_tokens": 174
+      },
+      "billed_usage": {
+        "input_tokens": 1239,
+        "output_tokens": 356,
+        "cache_read_input_tokens": 3789,
+        "cache_creation_input_tokens": 174
+      },
+      "findings": []
+    },
+    {
+      "run_id": "h02-G2_answer_beyond_first_page-0",
+      "task_id": "h02",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 17310,
+      "cost_usd": 0.00065282,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 418,
+        "cache_read_input_tokens": 3152,
+        "cache_creation_input_tokens": 2204
+      },
+      "billed_usage": {
+        "input_tokens": 1238,
+        "output_tokens": 444,
+        "cache_read_input_tokens": 3152,
+        "cache_creation_input_tokens": 2204
+      },
+      "findings": []
+    },
+    {
+      "run_id": "h02-G2_answer_beyond_first_page-1",
+      "task_id": "h02",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 17035,
+      "cost_usd": 0.00059418,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 447,
+        "cache_read_input_tokens": 3788,
+        "cache_creation_input_tokens": 1568
+      },
+      "billed_usage": {
+        "input_tokens": 1238,
+        "output_tokens": 473,
+        "cache_read_input_tokens": 3788,
+        "cache_creation_input_tokens": 1568
+      },
+      "findings": []
+    },
+    {
+      "run_id": "h02-G2_answer_beyond_first_page-2",
+      "task_id": "h02",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 16440,
+      "cost_usd": 0.00059318,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 449,
+        "cache_read_input_tokens": 3788,
+        "cache_creation_input_tokens": 1572
+      },
+      "billed_usage": {
+        "input_tokens": 1238,
+        "output_tokens": 470,
+        "cache_read_input_tokens": 3788,
+        "cache_creation_input_tokens": 1572
+      },
+      "findings": []
+    },
+    {
+      "run_id": "h03-G2_answer_beyond_first_page-0",
+      "task_id": "h03",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 11998,
+      "cost_usd": 0.00090125,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 864,
+        "cache_read_input_tokens": 8040,
+        "cache_creation_input_tokens": 1990
+      },
+      "billed_usage": {
+        "input_tokens": 1241,
+        "output_tokens": 896,
+        "cache_read_input_tokens": 8040,
+        "cache_creation_input_tokens": 1990
+      },
+      "findings": []
+    },
+    {
+      "run_id": "h03-G2_answer_beyond_first_page-1",
+      "task_id": "h03",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 5,
+      "tool_calls": 4,
+      "duration_ms": 12379,
+      "cost_usd": 0.00096221,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 964,
+        "cache_read_input_tokens": 8611,
+        "cache_creation_input_tokens": 2032
+      },
+      "billed_usage": {
+        "input_tokens": 1241,
+        "output_tokens": 996,
+        "cache_read_input_tokens": 8611,
+        "cache_creation_input_tokens": 2032
+      },
+      "findings": []
+    },
+    {
+      "run_id": "h03-G2_answer_beyond_first_page-2",
+      "task_id": "h03",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 5,
+      "tool_calls": 4,
+      "duration_ms": 12407,
+      "cost_usd": 0.000859615,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 880,
+        "cache_read_input_tokens": 9014,
+        "cache_creation_input_tokens": 1515
+      },
+      "billed_usage": {
+        "input_tokens": 1241,
+        "output_tokens": 912,
+        "cache_read_input_tokens": 9014,
+        "cache_creation_input_tokens": 1515
+      },
+      "findings": []
+    },
+    {
+      "run_id": "h04-G2_answer_beyond_first_page-0",
+      "task_id": "h04",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 5,
+      "tool_calls": 4,
+      "duration_ms": 6480,
+      "cost_usd": 0.000823725,
+      "result_usage": {
+        "input_tokens": 10,
+        "output_tokens": 575,
+        "cache_read_input_tokens": 11345,
+        "cache_creation_input_tokens": 2319
+      },
+      "billed_usage": {
+        "input_tokens": 1229,
+        "output_tokens": 595,
+        "cache_read_input_tokens": 11345,
+        "cache_creation_input_tokens": 2319
+      },
+      "findings": []
+    },
+    {
+      "run_id": "h04-G2_answer_beyond_first_page-1",
+      "task_id": "h04",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 6,
+      "tool_calls": 5,
+      "duration_ms": 7281,
+      "cost_usd": 0.000981885,
+      "result_usage": {
+        "input_tokens": 10,
+        "output_tokens": 740,
+        "cache_read_input_tokens": 13111,
+        "cache_creation_input_tokens": 2783
+      },
+      "billed_usage": {
+        "input_tokens": 1229,
+        "output_tokens": 760,
+        "cache_read_input_tokens": 13111,
+        "cache_creation_input_tokens": 2783
+      },
+      "findings": []
+    },
+    {
+      "run_id": "h04-G2_answer_beyond_first_page-2",
+      "task_id": "h04",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 5,
+      "tool_calls": 4,
+      "duration_ms": 6574,
+      "cost_usd": 0.00073288,
+      "result_usage": {
+        "input_tokens": 10,
+        "output_tokens": 553,
+        "cache_read_input_tokens": 12098,
+        "cache_creation_input_tokens": 1620
+      },
+      "billed_usage": {
+        "input_tokens": 1229,
+        "output_tokens": 573,
+        "cache_read_input_tokens": 12098,
+        "cache_creation_input_tokens": 1620
+      },
+      "findings": []
+    },
+    {
+      "run_id": "h05-G2_answer_beyond_first_page-0",
+      "task_id": "h05",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 8091,
+      "cost_usd": 0.0007744900000000001,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 526,
+        "cache_read_input_tokens": 8049,
+        "cache_creation_input_tokens": 2348
+      },
+      "billed_usage": {
+        "input_tokens": 1245,
+        "output_tokens": 552,
+        "cache_read_input_tokens": 8049,
+        "cache_creation_input_tokens": 2348
+      },
+      "findings": []
+    },
+    {
+      "run_id": "h05-G2_answer_beyond_first_page-1",
+      "task_id": "h05",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 7659,
+      "cost_usd": 0.0006501500000000001,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 455,
+        "cache_read_input_tokens": 8365,
+        "cache_creation_input_tokens": 1612
+      },
+      "billed_usage": {
+        "input_tokens": 1245,
+        "output_tokens": 481,
+        "cache_read_input_tokens": 8365,
+        "cache_creation_input_tokens": 1612
+      },
+      "findings": []
+    },
+    {
+      "run_id": "h05-G2_answer_beyond_first_page-2",
+      "task_id": "h05",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 8372,
+      "cost_usd": 0.0006911199999999999,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 518,
+        "cache_read_input_tokens": 8712,
+        "cache_creation_input_tokens": 1660
+      },
+      "billed_usage": {
+        "input_tokens": 1245,
+        "output_tokens": 544,
+        "cache_read_input_tokens": 8712,
+        "cache_creation_input_tokens": 1660
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t01-G2_answer_beyond_first_page-0",
+      "task_id": "t01",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 14180,
+      "cost_usd": 0.000794795,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 373,
+        "cache_read_input_tokens": 6537,
+        "cache_creation_input_tokens": 3233
+      },
+      "billed_usage": {
+        "input_tokens": 1248,
+        "output_tokens": 401,
+        "cache_read_input_tokens": 6537,
+        "cache_creation_input_tokens": 3233
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t01-G2_answer_beyond_first_page-1",
+      "task_id": "t01",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 14204,
+      "cost_usd": 0.00056049,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 346,
+        "cache_read_input_tokens": 8444,
+        "cache_creation_input_tokens": 1326
+      },
+      "billed_usage": {
+        "input_tokens": 1248,
+        "output_tokens": 371,
+        "cache_read_input_tokens": 8444,
+        "cache_creation_input_tokens": 1326
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t01-G2_answer_beyond_first_page-2",
+      "task_id": "t01",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 10960,
+      "cost_usd": 0.00050795,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 326,
+        "cache_read_input_tokens": 8790,
+        "cache_creation_input_tokens": 958
+      },
+      "billed_usage": {
+        "input_tokens": 1248,
+        "output_tokens": 351,
+        "cache_read_input_tokens": 8790,
+        "cache_creation_input_tokens": 958
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t03-G2_answer_beyond_first_page-0",
+      "task_id": "t03",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 9531,
+      "cost_usd": 0.000701795,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 412,
+        "cache_read_input_tokens": 7932,
+        "cache_creation_input_tokens": 2219
+      },
+      "billed_usage": {
+        "input_tokens": 1246,
+        "output_tokens": 441,
+        "cache_read_input_tokens": 7932,
+        "cache_creation_input_tokens": 2219
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t03-G2_answer_beyond_first_page-1",
+      "task_id": "t03",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 10032,
+      "cost_usd": 0.000618755,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 379,
+        "cache_read_input_tokens": 8503,
+        "cache_creation_input_tokens": 1641
+      },
+      "billed_usage": {
+        "input_tokens": 1246,
+        "output_tokens": 408,
+        "cache_read_input_tokens": 8503,
+        "cache_creation_input_tokens": 1641
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t03-G2_answer_beyond_first_page-2",
+      "task_id": "t03",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 8491,
+      "cost_usd": 0.0006115,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 363,
+        "cache_read_input_tokens": 8515,
+        "cache_creation_input_tokens": 1650
+      },
+      "billed_usage": {
+        "input_tokens": 1246,
+        "output_tokens": 391,
+        "cache_read_input_tokens": 8515,
+        "cache_creation_input_tokens": 1650
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t04-G2_answer_beyond_first_page-0",
+      "task_id": "t04",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 5,
+      "tool_calls": 4,
+      "duration_ms": 12941,
+      "cost_usd": 0.00081597,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 689,
+        "cache_read_input_tokens": 7687,
+        "cache_creation_input_tokens": 2060
+      },
+      "billed_usage": {
+        "input_tokens": 1236,
+        "output_tokens": 716,
+        "cache_read_input_tokens": 7687,
+        "cache_creation_input_tokens": 2060
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t04-G2_answer_beyond_first_page-1",
+      "task_id": "t04",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 6,
+      "tool_calls": 5,
+      "duration_ms": 14809,
+      "cost_usd": 0.00101761,
+      "result_usage": {
+        "input_tokens": 10,
+        "output_tokens": 931,
+        "cache_read_input_tokens": 12006,
+        "cache_creation_input_tokens": 2358
+      },
+      "billed_usage": {
+        "input_tokens": 1238,
+        "output_tokens": 958,
+        "cache_read_input_tokens": 12006,
+        "cache_creation_input_tokens": 2358
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t04-G2_answer_beyond_first_page-2",
+      "task_id": "t04",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 6,
+      "tool_calls": 5,
+      "duration_ms": 14195,
+      "cost_usd": 0.000951405,
+      "result_usage": {
+        "input_tokens": 10,
+        "output_tokens": 887,
+        "cache_read_input_tokens": 12273,
+        "cache_creation_input_tokens": 1983
+      },
+      "billed_usage": {
+        "input_tokens": 1238,
+        "output_tokens": 914,
+        "cache_read_input_tokens": 12273,
+        "cache_creation_input_tokens": 1983
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t05-G2_answer_beyond_first_page-0",
+      "task_id": "t05",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 7,
+      "tool_calls": 6,
+      "duration_ms": 12513,
+      "cost_usd": 0.0013151550000000001,
+      "result_usage": {
+        "input_tokens": 14,
+        "output_tokens": 922,
+        "cache_read_input_tokens": 19713,
+        "cache_creation_input_tokens": 4161
+      },
+      "billed_usage": {
+        "input_tokens": 1259,
+        "output_tokens": 944,
+        "cache_read_input_tokens": 19713,
+        "cache_creation_input_tokens": 4161
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t05-G2_answer_beyond_first_page-1",
+      "task_id": "t05",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 7,
+      "tool_calls": 6,
+      "duration_ms": 12539,
+      "cost_usd": 0.001239075,
+      "result_usage": {
+        "input_tokens": 14,
+        "output_tokens": 898,
+        "cache_read_input_tokens": 20280,
+        "cache_creation_input_tokens": 3579
+      },
+      "billed_usage": {
+        "input_tokens": 1259,
+        "output_tokens": 926,
+        "cache_read_input_tokens": 20280,
+        "cache_creation_input_tokens": 3579
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t05-G2_answer_beyond_first_page-2",
+      "task_id": "t05",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 7,
+      "tool_calls": 6,
+      "duration_ms": 12554,
+      "cost_usd": 0.0012488949999999999,
+      "result_usage": {
+        "input_tokens": 14,
+        "output_tokens": 919,
+        "cache_read_input_tokens": 20312,
+        "cache_creation_input_tokens": 3595
+      },
+      "billed_usage": {
+        "input_tokens": 1259,
+        "output_tokens": 941,
+        "cache_read_input_tokens": 20312,
+        "cache_creation_input_tokens": 3595
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t07-G2_answer_beyond_first_page-0",
+      "task_id": "t07",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5797,
+      "cost_usd": 0.00034194,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 175,
+        "cache_read_input_tokens": 3144,
+        "cache_creation_input_tokens": 696
+      },
+      "billed_usage": {
+        "input_tokens": 1230,
+        "output_tokens": 201,
+        "cache_read_input_tokens": 3144,
+        "cache_creation_input_tokens": 696
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t07-G2_answer_beyond_first_page-1",
+      "task_id": "t07",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5417,
+      "cost_usd": 0.000288465,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 197,
+        "cache_read_input_tokens": 3709,
+        "cache_creation_input_tokens": 135
+      },
+      "billed_usage": {
+        "input_tokens": 1230,
+        "output_tokens": 223,
+        "cache_read_input_tokens": 3709,
+        "cache_creation_input_tokens": 135
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t07-G2_answer_beyond_first_page-2",
+      "task_id": "t07",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5311,
+      "cost_usd": 0.00025394,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 159,
+        "cache_read_input_tokens": 3844,
+        "cache_creation_input_tokens": 0
+      },
+      "billed_usage": {
+        "input_tokens": 1230,
+        "output_tokens": 185,
+        "cache_read_input_tokens": 3844,
+        "cache_creation_input_tokens": 0
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t08-G2_answer_beyond_first_page-0",
+      "task_id": "t08",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 5,
+      "tool_calls": 4,
+      "duration_ms": 7267,
+      "cost_usd": 0.0007865750000000001,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 551,
+        "cache_read_input_tokens": 5240,
+        "cache_creation_input_tokens": 2611
+      },
+      "billed_usage": {
+        "input_tokens": 1228,
+        "output_tokens": 570,
+        "cache_read_input_tokens": 5240,
+        "cache_creation_input_tokens": 2611
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t08-G2_answer_beyond_first_page-1",
+      "task_id": "t08",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 5,
+      "tool_calls": 4,
+      "duration_ms": 7752,
+      "cost_usd": 0.00079332,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 692,
+        "cache_read_input_tokens": 5802,
+        "cache_creation_input_tokens": 2060
+      },
+      "billed_usage": {
+        "input_tokens": 1228,
+        "output_tokens": 710,
+        "cache_read_input_tokens": 5802,
+        "cache_creation_input_tokens": 2060
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t08-G2_answer_beyond_first_page-2",
+      "task_id": "t08",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 5,
+      "tool_calls": 4,
+      "duration_ms": 7555,
+      "cost_usd": 0.00073231,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 572,
+        "cache_read_input_tokens": 5801,
+        "cache_creation_input_tokens": 2048
+      },
+      "billed_usage": {
+        "input_tokens": 1228,
+        "output_tokens": 591,
+        "cache_read_input_tokens": 5801,
+        "cache_creation_input_tokens": 2048
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t09-G2_answer_beyond_first_page-0",
+      "task_id": "t09",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 19652,
+      "cost_usd": 0.000664855,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 441,
+        "cache_read_input_tokens": 8068,
+        "cache_creation_input_tokens": 1823
+      },
+      "billed_usage": {
+        "input_tokens": 1238,
+        "output_tokens": 465,
+        "cache_read_input_tokens": 8068,
+        "cache_creation_input_tokens": 1823
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t09-G2_answer_beyond_first_page-1",
+      "task_id": "t09",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 19059,
+      "cost_usd": 0.000572435,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 394,
+        "cache_read_input_tokens": 8626,
+        "cache_creation_input_tokens": 1227
+      },
+      "billed_usage": {
+        "input_tokens": 1238,
+        "output_tokens": 418,
+        "cache_read_input_tokens": 8626,
+        "cache_creation_input_tokens": 1227
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t09-G2_answer_beyond_first_page-2",
+      "task_id": "t09",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 11027,
+      "cost_usd": 0.00054172,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 416,
+        "cache_read_input_tokens": 8892,
+        "cache_creation_input_tokens": 872
+      },
+      "billed_usage": {
+        "input_tokens": 1238,
+        "output_tokens": 440,
+        "cache_read_input_tokens": 8892,
+        "cache_creation_input_tokens": 872
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t10-G2_answer_beyond_first_page-0",
+      "task_id": "t10",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 10565,
+      "cost_usd": 0.00062493,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 494,
+        "cache_read_input_tokens": 5433,
+        "cache_creation_input_tokens": 1476
+      },
+      "billed_usage": {
+        "input_tokens": 1236,
+        "output_tokens": 525,
+        "cache_read_input_tokens": 5433,
+        "cache_creation_input_tokens": 1476
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t10-G2_answer_beyond_first_page-1",
+      "task_id": "t10",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 10146,
+      "cost_usd": 0.0005295250000000001,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 470,
+        "cache_read_input_tokens": 6005,
+        "cache_creation_input_tokens": 763
+      },
+      "billed_usage": {
+        "input_tokens": 1236,
+        "output_tokens": 501,
+        "cache_read_input_tokens": 6005,
+        "cache_creation_input_tokens": 763
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t10-G2_answer_beyond_first_page-2",
+      "task_id": "t10",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 6404,
+      "cost_usd": 0.00037150000000000003,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 383,
+        "cache_read_input_tokens": 4110,
+        "cache_creation_input_tokens": 0
+      },
+      "billed_usage": {
+        "input_tokens": 1234,
+        "output_tokens": 414,
+        "cache_read_input_tokens": 4110,
+        "cache_creation_input_tokens": 0
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t11-G2_answer_beyond_first_page-0",
+      "task_id": "t11",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 5979,
+      "cost_usd": 0.00050869,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 237,
+        "cache_read_input_tokens": 5394,
+        "cache_creation_input_tokens": 1598
+      },
+      "billed_usage": {
+        "input_tokens": 1245,
+        "output_tokens": 261,
+        "cache_read_input_tokens": 5394,
+        "cache_creation_input_tokens": 1598
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t11-G2_answer_beyond_first_page-1",
+      "task_id": "t11",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 6203,
+      "cost_usd": 0.00043914000000000003,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 237,
+        "cache_read_input_tokens": 5964,
+        "cache_creation_input_tokens": 996
+      },
+      "billed_usage": {
+        "input_tokens": 1245,
+        "output_tokens": 261,
+        "cache_read_input_tokens": 5964,
+        "cache_creation_input_tokens": 996
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t11-G2_answer_beyond_first_page-2",
+      "task_id": "t11",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 5960,
+      "cost_usd": 0.00040344,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 237,
+        "cache_read_input_tokens": 6294,
+        "cache_creation_input_tokens": 684
+      },
+      "billed_usage": {
+        "input_tokens": 1245,
+        "output_tokens": 261,
+        "cache_read_input_tokens": 6294,
+        "cache_creation_input_tokens": 684
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t13-G2_answer_beyond_first_page-0",
+      "task_id": "t13",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5573,
+      "cost_usd": 0.00031331,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 139,
+        "cache_read_input_tokens": 3136,
+        "cache_creation_input_tokens": 638
+      },
+      "billed_usage": {
+        "input_tokens": 1222,
+        "output_tokens": 160,
+        "cache_read_input_tokens": 3136,
+        "cache_creation_input_tokens": 638
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t13-G2_answer_beyond_first_page-1",
+      "task_id": "t13",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5179,
+      "cost_usd": 0.00024987,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 140,
+        "cache_read_input_tokens": 3692,
+        "cache_creation_input_tokens": 86
+      },
+      "billed_usage": {
+        "input_tokens": 1222,
+        "output_tokens": 160,
+        "cache_read_input_tokens": 3692,
+        "cache_creation_input_tokens": 86
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t13-G2_answer_beyond_first_page-2",
+      "task_id": "t13",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5350,
+      "cost_usd": 0.00024924500000000004,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 140,
+        "cache_read_input_tokens": 3692,
+        "cache_creation_input_tokens": 85
+      },
+      "billed_usage": {
+        "input_tokens": 1222,
+        "output_tokens": 159,
+        "cache_read_input_tokens": 3692,
+        "cache_creation_input_tokens": 85
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t15-G2_answer_beyond_first_page-0",
+      "task_id": "t15",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 7,
+      "tool_calls": 6,
+      "duration_ms": 18598,
+      "cost_usd": 0.001188245,
+      "result_usage": {
+        "input_tokens": 14,
+        "output_tokens": 799,
+        "cache_read_input_tokens": 18657,
+        "cache_creation_input_tokens": 3723
+      },
+      "billed_usage": {
+        "input_tokens": 1248,
+        "output_tokens": 823,
+        "cache_read_input_tokens": 18657,
+        "cache_creation_input_tokens": 3723
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t15-G2_answer_beyond_first_page-1",
+      "task_id": "t15",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 7,
+      "tool_calls": 6,
+      "duration_ms": 18103,
+      "cost_usd": 0.0010964149999999999,
+      "result_usage": {
+        "input_tokens": 14,
+        "output_tokens": 750,
+        "cache_read_input_tokens": 19224,
+        "cache_creation_input_tokens": 3139
+      },
+      "billed_usage": {
+        "input_tokens": 1248,
+        "output_tokens": 774,
+        "cache_read_input_tokens": 19224,
+        "cache_creation_input_tokens": 3139
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t15-G2_answer_beyond_first_page-2",
+      "task_id": "t15",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 5,
+      "tool_calls": 4,
+      "duration_ms": 16268,
+      "cost_usd": 0.000714615,
+      "result_usage": {
+        "input_tokens": 10,
+        "output_tokens": 535,
+        "cache_read_input_tokens": 11684,
+        "cache_creation_input_tokens": 1551
+      },
+      "billed_usage": {
+        "input_tokens": 1244,
+        "output_tokens": 559,
+        "cache_read_input_tokens": 11684,
+        "cache_creation_input_tokens": 1551
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t16-G2_answer_beyond_first_page-0",
+      "task_id": "t16",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 3203,
+      "cost_usd": 0.00032822,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 159,
+        "cache_read_input_tokens": 3142,
+        "cache_creation_input_tokens": 664
+      },
+      "billed_usage": {
+        "input_tokens": 1228,
+        "output_tokens": 182,
+        "cache_read_input_tokens": 3142,
+        "cache_creation_input_tokens": 664
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t16-G2_answer_beyond_first_page-1",
+      "task_id": "t16",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 3552,
+      "cost_usd": 0.00026029000000000004,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 157,
+        "cache_read_input_tokens": 3724,
+        "cache_creation_input_tokens": 82
+      },
+      "billed_usage": {
+        "input_tokens": 1228,
+        "output_tokens": 180,
+        "cache_read_input_tokens": 3724,
+        "cache_creation_input_tokens": 82
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t16-G2_answer_beyond_first_page-2",
+      "task_id": "t16",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 3556,
+      "cost_usd": 0.00025186,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 159,
+        "cache_read_input_tokens": 3806,
+        "cache_creation_input_tokens": 0
+      },
+      "billed_usage": {
+        "input_tokens": 1228,
+        "output_tokens": 182,
+        "cache_read_input_tokens": 3806,
+        "cache_creation_input_tokens": 0
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t18-G2_answer_beyond_first_page-0",
+      "task_id": "t18",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5522,
+      "cost_usd": 0.000329925,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 149,
+        "cache_read_input_tokens": 3145,
+        "cache_creation_input_tokens": 675
+      },
+      "billed_usage": {
+        "input_tokens": 1231,
+        "output_tokens": 182,
+        "cache_read_input_tokens": 3145,
+        "cache_creation_input_tokens": 675
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t18-G2_answer_beyond_first_page-1",
+      "task_id": "t18",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5527,
+      "cost_usd": 0.00026357,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 149,
+        "cache_read_input_tokens": 3722,
+        "cache_creation_input_tokens": 102
+      },
+      "billed_usage": {
+        "input_tokens": 1231,
+        "output_tokens": 181,
+        "cache_read_input_tokens": 3722,
+        "cache_creation_input_tokens": 102
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t18-G2_answer_beyond_first_page-2",
+      "task_id": "t18",
+      "config_id": "G2_answer_beyond_first_page",
+      "model": "claude-haiku-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5247,
+      "cost_usd": 0.00025434000000000003,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 154,
+        "cache_read_input_tokens": 3824,
+        "cache_creation_input_tokens": 0
+      },
+      "billed_usage": {
+        "input_tokens": 1231,
+        "output_tokens": 186,
+        "cache_read_input_tokens": 3824,
+        "cache_creation_input_tokens": 0
+      },
+      "findings": []
+    }
+  ],
+  "summary": {
+    "runs": 54,
+    "passes": 54,
+    "pass": "54 of 54",
+    "cost_total_usd": 0.034123,
+    "cost_mean_usd": 0.000632,
+    "cost_max_usd": 0.001315,
+    "turns_median": 4.0,
+    "turns_max": 7,
+    "latency_ms_median": 8431.5,
+    "latency_ms_max": 19652,
+    "runs_with_findings": 0
+  }
+}
