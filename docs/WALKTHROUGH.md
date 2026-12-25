@@ -136,7 +136,8 @@ helped on the same tasks.
    for every run, and no schemas. It now gets each run's own descriptions and input
    schemas; see the reviewer result above.
 7. **A clean-clone test run failed once** (18 failed, 1 error) and could not be reproduced
-   in later clones (gate runs 5 of 5 and 3 of 3, plus ad hoc clones). The log was lost, so the cause is unknown. The gate is now
+   in later clones (gate runs 5 of 5 and 3 of 3, plus ad hoc clones). The log was lost,
+   so the cause is unknown. The gate is now
    deterministic and keeps its log on failure (`scripts/clean_clone_check.sh`): locked
    install, its own pytest basetemp, no pytest cache, `src` on the path.
 

@@ -44,6 +44,10 @@ def test_real_usage_dedupe(path):
 @pytest.mark.parametrize("path", RAW, ids=lambda p: p.name)
 def test_sample_normalizes_and_detectors_run(path):
     tr = load_trace(path)
-    assert tr.run.model == "claude-haiku-5-5"
+    # Held-out final runs are on Sonnet; everything else is Haiku.
+    expected = (
+        "claude-sonnet-5-5" if path.parent.parent.name == "held-out-final" else "claude-haiku-5-5"
+    )
+    assert tr.run.model == expected
     for f in run_detectors(tr):
         json.dumps(f.to_dict())
