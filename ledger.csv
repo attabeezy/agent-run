@@ -21,3 +21,6 @@ timestamp,project,script,provider,model,calls,input_tokens,output_tokens,cache_r
 2026-12-25T02:31:38.354698+00:00,agent-run,doctor review,anthropic,claude-haiku-5-5,34,76155,13240,0,0,0.014235,api_usage_x_price,review review-input
 2026-12-25T02:40:14.284900+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,54,66865,26496,633687,212905,0.052884,result_message,G1_stale_cache_unless_fresh G1_stale_cache_unless_fresh
 2026-12-25T02:46:40.093886+00:00,agent-run,doctor record,anthropic,claude-haiku-5-5,54,66777,24587,366158,160554,0.042702,result_message,G1R_fresh_guidance G1R_fresh_guidance
+2026-12-25T02:52:49.693804+00:00,agent-run,doctor record,anthropic,claude-sonnet-5-5,15,18587,4734,97205,41078,0.157978,result_message,baseline baseline
+2026-12-25T02:55:08.025659+00:00,agent-run,doctor record,anthropic,claude-sonnet-5-5,15,18625,7647,198214,67080,0.262442,result_message,G1_stale_cache_unless_fresh G1_stale_cache_unless_fresh
+2026-12-25T02:57:04.151725+00:00,agent-run,doctor record,anthropic,claude-sonnet-5-5,15,18581,4963,97581,45087,0.170420,result_message,G1R_fresh_guidance G1R_fresh_guidance

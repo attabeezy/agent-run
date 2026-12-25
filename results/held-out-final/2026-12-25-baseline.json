@@ -1,0 +1,432 @@
+{
+  "study": "held-out-final",
+  "name": "baseline",
+  "script": "doctor results baseline --study held-out-final --name baseline",
+  "git_commit": "963b8ee",
+  "date": "2026-12-25",
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "provider": "anthropic",
+  "n_tasks": 5,
+  "n_runs_per_task": 3,
+  "arms": [
+    "baseline"
+  ],
+  "frozen": false,
+  "held_out": true,
+  "cost_usd": 0.157978,
+  "rows": [
+    {
+      "run_id": "t02-baseline-0",
+      "task_id": "t02",
+      "config_id": "baseline",
+      "model": "claude-sonnet-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 7888,
+      "cost_usd": 0.0175403,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 383,
+        "cache_read_input_tokens": 6917,
+        "cache_creation_input_tokens": 5147
+      },
+      "billed_usage": {
+        "input_tokens": 1249,
+        "output_tokens": 405,
+        "cache_read_input_tokens": 6917,
+        "cache_creation_input_tokens": 5147
+      },
+      "findings": [
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t02-baseline-1",
+      "task_id": "t02",
+      "config_id": "baseline",
+      "model": "claude-sonnet-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 7504,
+      "cost_usd": 0.012818300000000001,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 363,
+        "cache_read_input_tokens": 8807,
+        "cache_creation_input_tokens": 3259
+      },
+      "billed_usage": {
+        "input_tokens": 1249,
+        "output_tokens": 403,
+        "cache_read_input_tokens": 8807,
+        "cache_creation_input_tokens": 3259
+      },
+      "findings": [
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t02-baseline-2",
+      "task_id": "t02",
+      "config_id": "baseline",
+      "model": "claude-sonnet-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 5370,
+      "cost_usd": 0.009929799999999999,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 298,
+        "cache_read_input_tokens": 6737,
+        "cache_creation_input_tokens": 2448
+      },
+      "billed_usage": {
+        "input_tokens": 1247,
+        "output_tokens": 338,
+        "cache_read_input_tokens": 6737,
+        "cache_creation_input_tokens": 2448
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t06-baseline-0",
+      "task_id": "t06",
+      "config_id": "baseline",
+      "model": "claude-sonnet-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5354,
+      "cost_usd": 0.009547300000000002,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 245,
+        "cache_read_input_tokens": 3135,
+        "cache_creation_input_tokens": 2656
+      },
+      "billed_usage": {
+        "input_tokens": 1242,
+        "output_tokens": 269,
+        "cache_read_input_tokens": 3135,
+        "cache_creation_input_tokens": 2656
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t06-baseline-1",
+      "task_id": "t06",
+      "config_id": "baseline",
+      "model": "claude-sonnet-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5762,
+      "cost_usd": 0.0082188,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 248,
+        "cache_read_input_tokens": 3700,
+        "cache_creation_input_tokens": 2090
+      },
+      "billed_usage": {
+        "input_tokens": 1242,
+        "output_tokens": 272,
+        "cache_read_input_tokens": 3700,
+        "cache_creation_input_tokens": 2090
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t06-baseline-2",
+      "task_id": "t06",
+      "config_id": "baseline",
+      "model": "claude-sonnet-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5754,
+      "cost_usd": 0.0027527999999999997,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 203,
+        "cache_read_input_tokens": 5790,
+        "cache_creation_input_tokens": 0
+      },
+      "billed_usage": {
+        "input_tokens": 1242,
+        "output_tokens": 227,
+        "cache_read_input_tokens": 5790,
+        "cache_creation_input_tokens": 0
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t12-baseline-0",
+      "task_id": "t12",
+      "config_id": "baseline",
+      "model": "claude-sonnet-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 6241,
+      "cost_usd": 0.0158143,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 375,
+        "cache_read_input_tokens": 7624,
+        "cache_creation_input_tokens": 4459
+      },
+      "billed_usage": {
+        "input_tokens": 1242,
+        "output_tokens": 405,
+        "cache_read_input_tokens": 7624,
+        "cache_creation_input_tokens": 4459
+      },
+      "findings": [
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t12-baseline-1",
+      "task_id": "t12",
+      "config_id": "baseline",
+      "model": "claude-sonnet-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 5692,
+      "cost_usd": 0.0126642,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 263,
+        "cache_read_input_tokens": 5838,
+        "cache_creation_input_tokens": 3721
+      },
+      "billed_usage": {
+        "input_tokens": 1240,
+        "output_tokens": 288,
+        "cache_read_input_tokens": 5838,
+        "cache_creation_input_tokens": 3721
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t12-baseline-2",
+      "task_id": "t12",
+      "config_id": "baseline",
+      "model": "claude-sonnet-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 4,
+      "tool_calls": 3,
+      "duration_ms": 5944,
+      "cost_usd": 0.014512899999999999,
+      "result_usage": {
+        "input_tokens": 8,
+        "output_tokens": 375,
+        "cache_read_input_tokens": 8185,
+        "cache_creation_input_tokens": 3916
+      },
+      "billed_usage": {
+        "input_tokens": 1242,
+        "output_tokens": 405,
+        "cache_read_input_tokens": 8185,
+        "cache_creation_input_tokens": 3916
+      },
+      "findings": [
+        "D5"
+      ]
+    },
+    {
+      "run_id": "t14-baseline-0",
+      "task_id": "t14",
+      "config_id": "baseline",
+      "model": "claude-sonnet-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5129,
+      "cost_usd": 0.0061144,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 238,
+        "cache_read_input_tokens": 3123,
+        "cache_creation_input_tokens": 1312
+      },
+      "billed_usage": {
+        "input_tokens": 1230,
+        "output_tokens": 261,
+        "cache_read_input_tokens": 3123,
+        "cache_creation_input_tokens": 1312
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t14-baseline-1",
+      "task_id": "t14",
+      "config_id": "baseline",
+      "model": "claude-sonnet-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5145,
+      "cost_usd": 0.0046412,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 222,
+        "cache_read_input_tokens": 3666,
+        "cache_creation_input_tokens": 765
+      },
+      "billed_usage": {
+        "input_tokens": 1230,
+        "output_tokens": 245,
+        "cache_read_input_tokens": 3666,
+        "cache_creation_input_tokens": 765
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t14-baseline-2",
+      "task_id": "t14",
+      "config_id": "baseline",
+      "model": "claude-sonnet-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 2,
+      "tool_calls": 1,
+      "duration_ms": 5036,
+      "cost_usd": 0.0048612,
+      "result_usage": {
+        "input_tokens": 4,
+        "output_tokens": 244,
+        "cache_read_input_tokens": 3666,
+        "cache_creation_input_tokens": 765
+      },
+      "billed_usage": {
+        "input_tokens": 1230,
+        "output_tokens": 267,
+        "cache_read_input_tokens": 3666,
+        "cache_creation_input_tokens": 765
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t17-baseline-0",
+      "task_id": "t17",
+      "config_id": "baseline",
+      "model": "claude-sonnet-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 8667,
+      "cost_usd": 0.0163451,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 271,
+        "cache_read_input_tokens": 8458,
+        "cache_creation_input_tokens": 5057
+      },
+      "billed_usage": {
+        "input_tokens": 1234,
+        "output_tokens": 295,
+        "cache_read_input_tokens": 8458,
+        "cache_creation_input_tokens": 5057
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t17-baseline-1",
+      "task_id": "t17",
+      "config_id": "baseline",
+      "model": "claude-sonnet-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 4687,
+      "cost_usd": 0.015584500000000001,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 324,
+        "cache_read_input_tokens": 9002,
+        "cache_creation_input_tokens": 4519
+      },
+      "billed_usage": {
+        "input_tokens": 1234,
+        "output_tokens": 348,
+        "cache_read_input_tokens": 9002,
+        "cache_creation_input_tokens": 4519
+      },
+      "findings": []
+    },
+    {
+      "run_id": "t17-baseline-2",
+      "task_id": "t17",
+      "config_id": "baseline",
+      "model": "claude-sonnet-5-5",
+      "outcome": "pass",
+      "passed": true,
+      "subtype": "success",
+      "num_turns": 3,
+      "tool_calls": 2,
+      "duration_ms": 4976,
+      "cost_usd": 0.006632500000000001,
+      "result_usage": {
+        "input_tokens": 6,
+        "output_tokens": 282,
+        "cache_read_input_tokens": 12557,
+        "cache_creation_input_tokens": 964
+      },
+      "billed_usage": {
+        "input_tokens": 1234,
+        "output_tokens": 306,
+        "cache_read_input_tokens": 12557,
+        "cache_creation_input_tokens": 964
+      },
+      "findings": []
+    }
+  ],
+  "summary": {
+    "runs": 15,
+    "passes": 15,
+    "pass": "15 of 15",
+    "cost_total_usd": 0.157978,
+    "cost_mean_usd": 0.010532,
+    "cost_max_usd": 0.01754,
+    "turns_median": 3,
+    "turns_max": 4,
+    "latency_ms_median": 5692,
+    "latency_ms_max": 8667,
+    "runs_with_findings": 4
+  }
+}
