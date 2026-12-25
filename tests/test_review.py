@@ -86,3 +86,13 @@ def test_review_uses_the_runs_own_tool_descriptions():
 def test_review_detector_filter(capsys):
     assert main(["review", str(FIX / "demo.jsonl"), "--detectors", "D2"]) == 0
     assert "findings to review: 1;" in capsys.readouterr().out
+
+
+def test_review_request_includes_the_runs_input_schemas():
+    from doctor.review import _tool_schemas
+
+    tr = load_trace(FIX / "d2_retry.jsonl")
+    f = next(f for f in run_detectors(tr) if f.detector == "D2")
+    req = build_request(tr, f, {"read_file": "d"}, _tool_schemas("F5_undocumented_argument_format"))
+    text = req["messages"][0]["content"]
+    assert "input schemas" in text and '"range"' in text

@@ -101,9 +101,16 @@ def span_text(trace: Trace, finding: Finding) -> str:
 
 
 def build_request(
-    trace: Trace, finding: Finding, tool_descriptions: dict[str, str] | None = None
+    trace: Trace,
+    finding: Finding,
+    tool_descriptions: dict[str, str] | None = None,
+    tool_schemas: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     tools = "\n".join(f"- {k}: {v}" for k, v in (tool_descriptions or {}).items()) or "(unknown)"
+    if tool_schemas:
+        tools += "\n\nAgent tool input schemas (JSON Schema):\n" + "\n".join(
+            f"- {k}: {json.dumps(v, sort_keys=True)}" for k, v in tool_schemas.items()
+        )
     user = (
         f"Flagged pattern: {finding.detector} {finding.title}\n"
         f"Rule evidence:\n" + "\n".join(f"- {e}" for e in finding.evidence) + "\n\n"
@@ -138,8 +145,11 @@ def review_finding(
     trace: Trace,
     finding: Finding,
     tool_descriptions: dict[str, str] | None = None,
+    tool_schemas: dict[str, Any] | None = None,
 ) -> Review:
-    response = client.messages.create(**build_request(trace, finding, tool_descriptions))
+    response = client.messages.create(
+        **build_request(trace, finding, tool_descriptions, tool_schemas)
+    )
     verdict = json.loads(_text_of(response))
     missing = set(REVIEW_SCHEMA["required"]) - set(verdict)
     if missing:
@@ -190,7 +200,10 @@ def review_command(
     def descs(f: Finding) -> dict[str, str]:
         return _tool_descs(traces[f.run_id].run.config_id)
 
-    requests = [build_request(traces[f.run_id], f, descs(f)) for f in findings]
+    def schemas(f: Finding) -> dict[str, Any]:
+        return _tool_schemas(traces[f.run_id].run.config_id)
+
+    requests = [build_request(traces[f.run_id], f, descs(f), schemas(f)) for f in findings]
     est_in = sum(len(json.dumps(r)) for r in requests) // 4
     pin, pout = PRICES[REVIEW_MODEL]
     est = (est_in * pin + len(requests) * 800 * pout) / 1e6
@@ -219,7 +232,7 @@ def review_command(
     reviews: list[Review] = []
     try:
         for f in findings:
-            reviews.append(review_finding(client, traces[f.run_id], f, descs(f)))
+            reviews.append(review_finding(client, traces[f.run_id], f, descs(f), schemas(f)))
     finally:
         livemod.append_ledger(
             ledger,
@@ -268,5 +281,23 @@ def _tool_descs(config_id: str | None = "baseline") -> dict[str, str]:
         except (FileNotFoundError, ValueError):
             cfg = load_config("baseline")
         return tool_descriptions(cfg.tool_settings)
+    except ImportError:
+        return {}
+
+
+def _tool_schemas(config_id: str | None = "baseline") -> dict[str, Any]:
+    """repo_qa input schemas as the run's config defined them (baseline if unknown)."""
+    try:
+        from doctor.live import _import_repo_modules
+
+        _import_repo_modules()
+        from agents.repo_qa.config import load_config
+        from agents.repo_qa.tools import tool_schemas
+
+        try:
+            cfg = load_config(config_id or "baseline")
+        except (FileNotFoundError, ValueError):
+            cfg = load_config("baseline")
+        return tool_schemas(cfg.tool_settings)
     except ImportError:
         return {}
