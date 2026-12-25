@@ -1,8 +1,9 @@
-# Architecture (draft)
+# Architecture
 
 Status: recorder, normalizer, six rule detectors, report, eval runner, compare, fault
-scoring, model reviewer (fake-client tested, not run live) and a draft Skill are built.
-Live: probe-5, baseline sweep, fault study and one D5 check, all on Haiku.
+scoring (v1 and v2), model reviewer and a Skill are built. Live on Haiku: probe-5, baseline
+sweep, harder tasks, fault studies v1 and v2, one D5 check, two reviewer passes and Eval B.
+Live on Sonnet: the held-out final (run once). Results are listed in the README.
 
 ## Pipeline
 
@@ -13,7 +14,7 @@ Live: probe-5, baseline sweep, fault study and one D5 check, all on Haiku.
 
 | Module | Input | Output | Model calls |
 | --- | --- | --- | --- |
-| `record.py` | async iterator of SDK messages | one JSONL file per run (`_shared/TRACE_FORMAT.md` v1), redacted | none itself; the live path wraps `query()` |
+| `record.py` | async iterator of SDK messages | one JSONL file per run (docs/TRACE_FORMAT.md v1), redacted | none itself; the live path wraps `query()` |
 | `normalize.py` | JSONL | `Run` + list of `Step` | none |
 | `detectors.py` | `Trace` | list of `Finding` | none, deterministic |
 | `report.py` | traces | `report.md` ranked by estimated waste, `findings.json` | none |
@@ -21,6 +22,8 @@ Live: probe-5, baseline sweep, fault study and one D5 check, all on Haiku.
 | `results.py` | a run directory | `results/<study>/` JSON, .md table, redacted raw traces | none |
 | `compare.py` | two run directories | `compare.md`, `compare.json` (per arm, per task) | none |
 | `estimate.py` | system prompt + tool schemas | per-run cost estimate | none |
+| `review.py` | traces + findings | per-finding verdict (cause, change) added to `findings.json` | yes, only with `--live` (Haiku, structured output) |
+| `faultscore.py`, `faultscore_v2.py` | fault run dirs + clean runs + labels | precision, run- and rule-level recall | none |
 
 ## Decisions
 
@@ -86,5 +89,5 @@ calls, which is only visible in runs.
 
 ## Not built yet
 
-Detectors D4, D7, D8 and D10, a live run of the model reviewer, Skill testing in Claude
-Code, and the second test agent.
+Detectors D4, D7, D8 and D10; testing that Claude Code loads and triggers the Skill (its
+commands were only run offline); a second test agent.

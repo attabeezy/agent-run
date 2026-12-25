@@ -1,4 +1,4 @@
-"""Turn a directory of recorded traces into a results/ study file (_shared/RESULTS_FORMAT.md).
+"""Turn a directory of recorded traces into a results/ study file (docs/RESULTS_FORMAT.md).
 
 Writes results/<study>/<date>-<name>.json, a rendered .md table, and redacted copies of the
 raw traces under results/<study>/raw/. Refuses to copy a trace that still matches a
