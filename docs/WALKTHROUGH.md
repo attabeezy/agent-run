@@ -58,8 +58,8 @@ helped on the same tasks.
 ## What the first real runs showed
 
 - **The baseline was a ceiling.** It passed 39 of 39 (13 tasks x 3) with no detector
-  findings, so these tasks leave no room to show a fix helping. Harder dev tasks are
-  proposed in `evals/tasks_proposed.jsonl`.
+  findings, so these tasks leave no room to show a fix helping. Five harder dev tasks were
+  merged on 2026-12-24; they passed 15 of 15, so the ceiling stayed.
 - **Most planted faults did not change Haiku's behaviour.** All 312 faulty runs passed.
   - F6 (a stale-result hint on every result) and F8 ("call again" with no cursor, seen in 21
     runs) produced no repeated calls.
@@ -71,6 +71,43 @@ helped on the same tasks.
 
   Low recall here mostly means "nothing happened to detect". It does not mean the
   detectors missed visible patterns. See `results/fault-study/fault-study.md`.
+
+## Fault study v2, Eval B and the held-out run
+
+- **v2 was designed after seeing v1.** The faults act on every run or on a fixed share of
+  calls. Labels and per-run label rules were committed before any v2 run
+  (`evals/faults_v2/`). The planted error text was checked against D5's pattern so recall
+  could not be true by construction again.
+  - **G1:** stale cache unless `fresh=true`. 46 of 54 passed; 38 runs were exposed. All 8
+    failures gave the stale revision's value, and D9 flagged all 8.
+  - **G2:** small pages, answer not on page 1. 54 of 54 passed, no findings. Haiku paged
+    or narrowed its searches.
+  - **G3:** every third call fails with a transient 503. Only 10 runs made 3 or more calls.
+    D2 fired on 6 of them, but retrying unchanged was correct, so D2's advice is wrong
+    here.
+  - **G4:** "Related files" footer and no stop rule. 54 of 54 passed. No run
+    over-explored by the label rule.
+  - Precision was 14 of 14, with 0 findings on 54 clean runs.
+- **Eval B targeted G1.** It was the most common v2 pattern with an agent-side fix; G3
+  points at a rule change instead. The revised config adds one sentence to three tool
+  descriptions and was committed before any run. Both arms ran back to back on the 18 dev
+  tasks x 3 (Haiku):
+  - G1 passed 45 of 54; revised passed 54 of 54. Gains on h03, h04 and t04; no regressions.
+  - D9 findings fell from 9 to 0, and every cached-tool call in the revised arm passed
+    `fresh=true`.
+- **Held-out final, run once.** Sonnet, the 5 held-out tasks x 3, frozen configs:
+  - Baseline passed 15 of 15, G1 13 of 15 and revised 15 of 15.
+  - The gain was on t06, with no regressions. Both G1 failures answered "not found" for an
+    exception class missing from the stale file, and D9 correctly left them unflagged.
+  - Unplanted: Sonnet passed an `end_line` argument that read_file does not have, on 4 of
+    15 baseline runs and 9 of 15 G1 runs. D5 caught every case. The revised arm had none.
+- **Model reviewer, live.** It ran on 34 flagged spans, and the builder agent (not a human)
+  checked each verdict.
+  - With tool descriptions only, its stated cause was correct on 14. It misread F5's
+    undocumented `range` argument as one that does not exist.
+  - With input schemas added to the request, its cause was correct on 24.
+  - In both passes it mostly blamed partial reads for G1, not the stale cache.
+  - docs/CASES.md has these three stories with turn numbers.
 
 ## Bugs found and fixed with real runs
 
@@ -95,12 +132,21 @@ helped on the same tasks.
    undercounted the size. D1 and D3 now recognise the preview. The fault study was
    rescored and the new score is labelled post-hoc
    (`results/fault-study/fault-study-posthoc-persisted.md`); the primary score is unchanged.
+6. **The reviewer was given the wrong context.** It received the baseline tool descriptions
+   for every run, and no schemas. It now gets each run's own descriptions and input
+   schemas; see the reviewer result above.
+7. **A clean-clone test run failed once** (18 failed, 1 error) and could not be reproduced
+   in later clones (gate runs 5 of 5 and 3 of 3, plus ad hoc clones). The log was lost, so the cause is unknown. The gate is now
+   deterministic and keeps its log on failure (`scripts/clean_clone_check.sh`): locked
+   install, its own pytest basetemp, no pytest cache, `src` on the path.
 
 ## Where it is weak
 
 See the README's limitations section. In short:
 
-- The tasks are too easy for Haiku.
+- The tasks are too easy for Haiku, and most planted faults left it unaffected.
+- Eval B fixes a planted fault, not one found in the wild.
+- No human has checked the reviewer's verdicts.
 - Two fault recalls are partly true by construction.
 - D4, D7, D8 and D10 are not implemented.
 - Waste estimates assume 4 characters per token.

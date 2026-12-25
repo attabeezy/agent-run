@@ -1,0 +1,152 @@
+{
+  "label_a": "baseline",
+  "label_b": "G1R_fresh_guidance",
+  "a": {
+    "runs": 15,
+    "graded": 15,
+    "passes": 15,
+    "turns": [
+      4,
+      4,
+      3,
+      2,
+      2,
+      2,
+      4,
+      3,
+      4,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    "turns_median": 3,
+    "turns_max": 4,
+    "cost_total_usd": 0.157978,
+    "cost_mean_usd": 0.010532,
+    "cost_max_usd": 0.01754,
+    "latency_ms_median": 5692,
+    "latency_ms_max": 8667,
+    "tokens": {
+      "input_tokens": 18587,
+      "output_tokens": 4734,
+      "cache_read_input_tokens": 97205,
+      "cache_creation_input_tokens": 41078
+    },
+    "outcomes": {
+      "pass": 15
+    },
+    "findings": {
+      "D5": 4
+    },
+    "configs": [
+      "baseline"
+    ]
+  },
+  "b": {
+    "runs": 15,
+    "graded": 15,
+    "passes": 15,
+    "turns": [
+      3,
+      3,
+      3,
+      3,
+      2,
+      2,
+      3,
+      3,
+      3,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    "turns_median": 3,
+    "turns_max": 3,
+    "cost_total_usd": 0.17042,
+    "cost_mean_usd": 0.011361,
+    "cost_max_usd": 0.017296,
+    "latency_ms_median": 6130,
+    "latency_ms_max": 7306,
+    "tokens": {
+      "input_tokens": 18581,
+      "output_tokens": 4963,
+      "cache_read_input_tokens": 97581,
+      "cache_creation_input_tokens": 45087
+    },
+    "outcomes": {
+      "pass": 15
+    },
+    "findings": {},
+    "configs": [
+      "G1R_fresh_guidance"
+    ]
+  },
+  "tasks": [
+    {
+      "task_id": "t02",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "t06",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "t12",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "t14",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "t17",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    }
+  ]
+}
