@@ -1,0 +1,79 @@
+{
+  "study": "derived-facts",
+  "script": "scripts/derived_facts.py",
+  "git_commit": "e6063c2",
+  "date": "2026-12-25",
+  "facts": {
+    "fault-study-v2": {
+      "G1_stale_cache_unless_fresh": {
+        "runs": 54,
+        "passed": 46,
+        "runs_using_fresh": 25,
+        "cached_tool_calls": 145,
+        "cached_tool_calls_with_fresh": 56,
+        "runs_exposed_to_stale_content": 38,
+        "runs_with_unknown_argument_by_name": {}
+      }
+    },
+    "eval-b": {
+      "G1_stale_cache_unless_fresh": {
+        "runs": 54,
+        "passed": 45,
+        "runs_using_fresh": 24,
+        "cached_tool_calls": 139,
+        "cached_tool_calls_with_fresh": 50,
+        "runs_exposed_to_stale_content": 39,
+        "runs_with_unknown_argument_by_name": {}
+      },
+      "G1R_fresh_guidance": {
+        "runs": 54,
+        "passed": 54,
+        "runs_using_fresh": 45,
+        "cached_tool_calls": 95,
+        "cached_tool_calls_with_fresh": 95,
+        "runs_exposed_to_stale_content": 0,
+        "runs_with_unknown_argument_by_name": {}
+      }
+    },
+    "held-out-final": {
+      "baseline": {
+        "runs": 15,
+        "passed": 15,
+        "runs_using_fresh": 0,
+        "cached_tool_calls": 25,
+        "cached_tool_calls_with_fresh": 0,
+        "runs_exposed_to_stale_content": null,
+        "runs_with_unknown_argument_by_name": {
+          "end_line": 4
+        }
+      },
+      "G1_stale_cache_unless_fresh": {
+        "runs": 15,
+        "passed": 13,
+        "runs_using_fresh": 4,
+        "cached_tool_calls": 47,
+        "cached_tool_calls_with_fresh": 11,
+        "runs_exposed_to_stale_content": 12,
+        "runs_with_unknown_argument_by_name": {
+          "end_line": 8,
+          "r": 1
+        }
+      },
+      "G1R_fresh_guidance": {
+        "runs": 15,
+        "passed": 15,
+        "runs_using_fresh": 12,
+        "cached_tool_calls": 22,
+        "cached_tool_calls_with_fresh": 22,
+        "runs_exposed_to_stale_content": 0,
+        "runs_with_unknown_argument_by_name": {}
+      },
+      "projection_after_10_reconstructed": {
+        "first_runs": 10,
+        "spent_first_runs": 0.109913,
+        "projected_ledger": 1.0727,
+        "projected_new_spend": 0.4946
+      }
+    }
+  }
+}
