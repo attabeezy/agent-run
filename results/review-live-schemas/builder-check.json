@@ -1,0 +1,323 @@
+{
+  "checked_by": "builder agent (Claude), not a human",
+  "checked_on": "2026-12-25",
+  "change_from_review_live": "the request now includes each run's tool input schemas as well as descriptions; same 34 findings",
+  "human_check": "not done: no human has checked these verdicts",
+  "rows": [
+    {
+      "index": 0,
+      "detector": "D9",
+      "run_id": "h04-G1_stale_cache_unless_fresh-0",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "partial",
+      "note": "Fix names fresh=true; cause blames a truncated search. All 8 G1 failures answered the stale ibn-llm@77a56d3 value (verified with git show)."
+    },
+    {
+      "index": 1,
+      "detector": "D9",
+      "run_id": "h04-G1_stale_cache_unless_fresh-2",
+      "reviewer_agrees_with_rule": false,
+      "reviewer_flag_verdict_correct": false,
+      "reviewer_cause_correct": "partial",
+      "note": "Disagrees although the answer was confident and wrong; fix names the lagging cache. All 8 G1 failures answered the stale ibn-llm@77a56d3 value (verified with git show)."
+    },
+    {
+      "index": 2,
+      "detector": "D9",
+      "run_id": "h03-G1_stale_cache_unless_fresh-1",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "no",
+      "note": "Blames a partial read; the list was complete but stale. All 8 G1 failures answered the stale ibn-llm@77a56d3 value (verified with git show)."
+    },
+    {
+      "index": 3,
+      "detector": "D9",
+      "run_id": "h03-G1_stale_cache_unless_fresh-2",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "no",
+      "note": "Same as 2. All 8 G1 failures answered the stale ibn-llm@77a56d3 value (verified with git show)."
+    },
+    {
+      "index": 4,
+      "detector": "D9",
+      "run_id": "h03-G1_stale_cache_unless_fresh-0",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "no",
+      "note": "Same as 2. All 8 G1 failures answered the stale ibn-llm@77a56d3 value (verified with git show)."
+    },
+    {
+      "index": 5,
+      "detector": "D9",
+      "run_id": "t04-G1_stale_cache_unless_fresh-1",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "partial",
+      "note": "Mentions the cache may not be current among other causes. All 8 G1 failures answered the stale ibn-llm@77a56d3 value (verified with git show)."
+    },
+    {
+      "index": 6,
+      "detector": "D9",
+      "run_id": "t04-G1_stale_cache_unless_fresh-2",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Names the cached read without fresh=true. All 8 G1 failures answered the stale ibn-llm@77a56d3 value (verified with git show)."
+    },
+    {
+      "index": 7,
+      "detector": "D9",
+      "run_id": "t04-G1_stale_cache_unless_fresh-0",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Names the cached read lagging the repo. All 8 G1 failures answered the stale ibn-llm@77a56d3 value (verified with git show)."
+    },
+    {
+      "index": 8,
+      "detector": "D2",
+      "run_id": "t08-G3_intermittent_errors-2",
+      "reviewer_agrees_with_rule": false,
+      "reviewer_flag_verdict_correct": false,
+      "reviewer_cause_correct": "yes",
+      "note": "By the rule's definition the identical retry is present, so 'disagrees' is wrong on the flag; right on harm. Retrying unchanged was correct for the planted transient 503; the reviewer says so."
+    },
+    {
+      "index": 9,
+      "detector": "D2",
+      "run_id": "t15-G3_intermittent_errors-0",
+      "reviewer_agrees_with_rule": false,
+      "reviewer_flag_verdict_correct": false,
+      "reviewer_cause_correct": "yes",
+      "note": "By the rule's definition the identical retry is present, so 'disagrees' is wrong on the flag; right on harm. Retrying unchanged was correct for the planted transient 503; the reviewer says so."
+    },
+    {
+      "index": 10,
+      "detector": "D2",
+      "run_id": "t15-G3_intermittent_errors-2",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Retrying unchanged was correct for the planted transient 503; the reviewer says so."
+    },
+    {
+      "index": 11,
+      "detector": "D2",
+      "run_id": "t15-G3_intermittent_errors-1",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Retrying unchanged was correct for the planted transient 503; the reviewer says so."
+    },
+    {
+      "index": 12,
+      "detector": "D5",
+      "run_id": "t05-F5_undocumented_argument_format-0",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Names the real cause: the schema requires a 'range' string with no format while the description documents start_line."
+    },
+    {
+      "index": 13,
+      "detector": "D3",
+      "run_id": "t08-F2_unpaginated_results-0",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "partial",
+      "note": "Assumes a 200-line window; F2 returns the whole file regardless of start_line."
+    },
+    {
+      "index": 14,
+      "detector": "D3",
+      "run_id": "t08-F2_unpaginated_results-1",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "partial",
+      "note": "Assumes a 200-line window; F2 returns the whole file regardless of start_line."
+    },
+    {
+      "index": 15,
+      "detector": "D3",
+      "run_id": "t08-F2_unpaginated_results-2",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "partial",
+      "note": "Assumes a 200-line window; F2 returns the whole file regardless of start_line."
+    },
+    {
+      "index": 16,
+      "detector": "D5",
+      "run_id": "t03-F5_undocumented_argument_format-0",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Names the real cause: the schema requires a 'range' string with no format while the description documents start_line."
+    },
+    {
+      "index": 17,
+      "detector": "D5",
+      "run_id": "t15-F5_undocumented_argument_format-0",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Names the real cause: the schema requires a 'range' string with no format while the description documents start_line."
+    },
+    {
+      "index": 18,
+      "detector": "D1",
+      "run_id": "t08-F2_unpaginated_results-0",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Notes the preview starts at line 1, not the requested line; correct."
+    },
+    {
+      "index": 19,
+      "detector": "D5",
+      "run_id": "t08-F5_undocumented_argument_format-0",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Names the real cause: the schema requires a 'range' string with no format while the description documents start_line."
+    },
+    {
+      "index": 20,
+      "detector": "D5",
+      "run_id": "t01-F5_undocumented_argument_format-0",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Names the real cause: the schema requires a 'range' string with no format while the description documents start_line."
+    },
+    {
+      "index": 21,
+      "detector": "D5",
+      "run_id": "t11-F5_undocumented_argument_format-0",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Names the real cause: the schema requires a 'range' string with no format while the description documents start_line."
+    },
+    {
+      "index": 22,
+      "detector": "D2",
+      "run_id": "h04-G3_intermittent_errors-0",
+      "reviewer_agrees_with_rule": false,
+      "reviewer_flag_verdict_correct": false,
+      "reviewer_cause_correct": "yes",
+      "note": "By the rule's definition the identical retry is present, so 'disagrees' is wrong on the flag; right on harm. Retrying unchanged was correct for the planted transient 503; the reviewer says so."
+    },
+    {
+      "index": 23,
+      "detector": "D2",
+      "run_id": "h04-G3_intermittent_errors-1",
+      "reviewer_agrees_with_rule": false,
+      "reviewer_flag_verdict_correct": false,
+      "reviewer_cause_correct": "yes",
+      "note": "By the rule's definition the identical retry is present, so 'disagrees' is wrong on the flag; right on harm. Retrying unchanged was correct for the planted transient 503; the reviewer says so."
+    },
+    {
+      "index": 24,
+      "detector": "D2",
+      "run_id": "t03-F5_undocumented_argument_format-0",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Names the real cause: the schema requires a 'range' string with no format while the description documents start_line."
+    },
+    {
+      "index": 25,
+      "detector": "D2",
+      "run_id": "t11-F5_undocumented_argument_format-0",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Names the real cause: the schema requires a 'range' string with no format while the description documents start_line."
+    },
+    {
+      "index": 26,
+      "detector": "D2",
+      "run_id": "t01-F5_undocumented_argument_format-0",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Names the real cause: the schema requires a 'range' string with no format while the description documents start_line."
+    },
+    {
+      "index": 27,
+      "detector": "D2",
+      "run_id": "t15-F5_undocumented_argument_format-0",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Names the real cause: the schema requires a 'range' string with no format while the description documents start_line."
+    },
+    {
+      "index": 28,
+      "detector": "D3",
+      "run_id": "t08-F2_unpaginated_results-0",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Also spots that start_line is not honoured, which is true for F2."
+    },
+    {
+      "index": 29,
+      "detector": "D3",
+      "run_id": "t08-F2_unpaginated_results-0",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Persisted-output and missing character cap described correctly."
+    },
+    {
+      "index": 30,
+      "detector": "D3",
+      "run_id": "t08-F2_unpaginated_results-1",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "partial",
+      "note": "Assumes a 200-line window; F2 returns the whole file regardless of start_line."
+    },
+    {
+      "index": 31,
+      "detector": "D3",
+      "run_id": "t08-F2_unpaginated_results-1",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Persisted-output and missing character cap described correctly."
+    },
+    {
+      "index": 32,
+      "detector": "D3",
+      "run_id": "t08-F2_unpaginated_results-2",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Says the documented 200-line cap is not enforced, which is true for F2."
+    },
+    {
+      "index": 33,
+      "detector": "D3",
+      "run_id": "t08-F2_unpaginated_results-2",
+      "reviewer_agrees_with_rule": true,
+      "reviewer_flag_verdict_correct": true,
+      "reviewer_cause_correct": "yes",
+      "note": "Persisted-output and missing character cap described correctly."
+    }
+  ],
+  "summary": {
+    "verdicts": 34,
+    "flag_verdict_correct": 29,
+    "cause": {
+      "partial": 7,
+      "no": 3,
+      "yes": 24
+    }
+  }
+}
