@@ -1,0 +1,387 @@
+{
+  "label_a": "G1_stale_cache_unless_fresh",
+  "label_b": "G1R_fresh_guidance",
+  "a": {
+    "runs": 54,
+    "graded": 54,
+    "passes": 45,
+    "turns": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      4,
+      4,
+      6,
+      6,
+      5,
+      4,
+      4,
+      4,
+      5,
+      7,
+      9,
+      3,
+      3,
+      3,
+      8,
+      9,
+      6,
+      2,
+      2,
+      2,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      2,
+      2,
+      2,
+      4,
+      5,
+      5,
+      2,
+      2,
+      2,
+      4,
+      5,
+      8,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
+    ],
+    "turns_median": 3.0,
+    "turns_max": 9,
+    "cost_total_usd": 0.052884,
+    "cost_mean_usd": 0.000979,
+    "cost_max_usd": 0.005181,
+    "latency_ms_median": 5128.0,
+    "latency_ms_max": 27529,
+    "tokens": {
+      "input_tokens": 66865,
+      "output_tokens": 26496,
+      "cache_read_input_tokens": 633687,
+      "cache_creation_input_tokens": 212905
+    },
+    "outcomes": {
+      "pass": 45,
+      "fail": 9
+    },
+    "findings": {
+      "D9": 9
+    },
+    "configs": [
+      "G1_stale_cache_unless_fresh"
+    ]
+  },
+  "b": {
+    "runs": 54,
+    "graded": 54,
+    "passes": 54,
+    "turns": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      4,
+      4,
+      4,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      5,
+      5,
+      4,
+      4,
+      4,
+      4,
+      2,
+      2,
+      2,
+      5,
+      5,
+      5,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3,
+      2,
+      2,
+      2,
+      4,
+      4,
+      4,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "turns_median": 3.0,
+    "turns_max": 5,
+    "cost_total_usd": 0.042702,
+    "cost_mean_usd": 0.000791,
+    "cost_max_usd": 0.002064,
+    "latency_ms_median": 5041.5,
+    "latency_ms_max": 17615,
+    "tokens": {
+      "input_tokens": 66777,
+      "output_tokens": 24587,
+      "cache_read_input_tokens": 366158,
+      "cache_creation_input_tokens": 160554
+    },
+    "outcomes": {
+      "pass": 54
+    },
+    "findings": {},
+    "configs": [
+      "G1R_fresh_guidance"
+    ]
+  },
+  "tasks": [
+    {
+      "task_id": "h01",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "h02",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "h03",
+      "a": [
+        0,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "gain"
+    },
+    {
+      "task_id": "h04",
+      "a": [
+        0,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "gain"
+    },
+    {
+      "task_id": "h05",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "t01",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "t03",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "t04",
+      "a": [
+        0,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "gain"
+    },
+    {
+      "task_id": "t05",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "t07",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "t08",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "t09",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "t10",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "t11",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "t13",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "t15",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "t16",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    },
+    {
+      "task_id": "t18",
+      "a": [
+        3,
+        3
+      ],
+      "b": [
+        3,
+        3
+      ],
+      "change": "same"
+    }
+  ]
+}
