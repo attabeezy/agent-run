@@ -13,8 +13,11 @@ import statistics
 from collections.abc import Callable
 from pathlib import Path
 
-from agents.repo_qa.tools import TRANSIENT_ERROR, RepoTools, ToolSettings
+from doctor.live import _import_repo_modules
 from doctor.normalize import Trace, load_traces, read_jsonl
+
+_import_repo_modules()
+from agents.repo_qa.tools import TRANSIENT_ERROR, RepoTools, ToolSettings  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_TARGET = REPO_ROOT.parent / "_subjects" / "ibn-llm"
