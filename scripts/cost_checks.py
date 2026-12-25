@@ -9,7 +9,7 @@ import json
 import sys
 from pathlib import Path
 
-PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00)}
+from doctor.estimate import CACHE_READ_PRICES, PRICES
 
 
 def reprice(mu: dict) -> float:
@@ -19,7 +19,7 @@ def reprice(mu: dict) -> float:
         total += (
             m["inputTokens"] * pin
             + m["cacheCreationInputTokens"] * pin * 1.25
-            + m["cacheReadInputTokens"] * pin * 0.1
+            + m["cacheReadInputTokens"] * CACHE_READ_PRICES[model]
             + m["outputTokens"] * pout
         ) / 1e6
     return total

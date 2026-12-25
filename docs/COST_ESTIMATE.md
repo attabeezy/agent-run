@@ -50,10 +50,21 @@ the ledger switched to `model_usage` tokens. Its cost_usd ($0.003974, from
 and should not be summed with later rows. The row is left as written (lead decision,
 2026-12-23).
 
+## Cache-read prices (corrected 2026-12-25)
+
+Cache reads are priced per model: Haiku 5.5 $0.01 per MTok (0.1x input) and Sonnet 5.5
+$0.10 per MTok (0.05x input). The estimator (`src/doctor/estimate.py`) and
+`scripts/cost_checks.py` used 0.1x for both models until 2026-12-25. With the per-model
+price, repricing `model_usage` reproduces `total_cost_usd` on all 45 held-out Sonnet traces
+(a test checks this). Only estimates and projections were affected. Recorded costs, the
+ledger and every results file come from `total_cost_usd` and are unchanged.
+
 ## Projected, Sonnet 5.5
 
-Same token counts at $2 / $10 (exactly 20x Haiku on every component): mean $0.0159, max
-$0.0263 per run. Sonnet may take more or fewer turns and think more; a 2x margin gives
+Same token counts at $2 / $10, written on 2026-12-23 as "exactly 20x Haiku on every
+component": mean $0.0159, max $0.0263 per run. That overstates cache reads, which cost 10x
+Haiku, not 20x (see above). Measured on the held-out final, the Sonnet baseline mean was
+$0.010532 per run (`results/held-out-final/baseline.md`). Sonnet may take more or fewer turns and think more; a 2x margin gives
 about $0.032 per run. This is a projection, not a measurement.
 
 Per-run budget: the char/4 estimate suggested $0.30 for Sonnet. Measured numbers support
@@ -61,7 +72,9 @@ Per-run budget: the char/4 estimate suggested $0.30 for Sonnet. Measured numbers
 the live guard (ledger + runs x max_budget_usd must stay under $9) would refuse any batch of
 30 or more Sonnet runs.
 
-## Proposed sweeps (not run; ask before any with a worst case over $2)
+## Proposed sweeps (planned 2026-12-23; superseded by what ran)
+
+What actually ran is in the README results table and ledger.csv.
 
 Expected cost uses the measured Haiku mean ($0.000795) or the projected Sonnet mean
 ($0.0159). Worst case is runs x max_budget_usd, which is what the live guard checks.
@@ -71,7 +84,7 @@ Expected cost uses the measured Haiku mean ($0.000795) or the projected Sonnet m
 | Baseline Haiku: 13 tasks x 3 | 39 | $0.031 | $1.95 at $0.05 |
 | Fault study Haiku: 8 faults x 13 tasks x 3 (clean runs = baseline sweep) | 312 | $0.74 (assumes faulty runs cost 3x baseline) | $3.12 at $0.01 per run |
 | Fault study Haiku, 2 reps | 208 | $0.50 | $2.08 at $0.01 |
-| Final Sonnet held-out: 5 tasks x 3 x 2 arms (baseline, revised) | 30 | $0.48 ($0.95 with 2x margin) | $3.00 at $0.10 |
+| Final Sonnet held-out: 5 tasks x 3 x 2 arms (baseline, revised). Superseded: 3 arms (baseline, G1, G1R) x 15 = 45 runs ran for $0.590839 (`results/held-out-final/`) | 30 | $0.48 ($0.95 with 2x margin) | $3.00 at $0.10 |
 | Optional Sonnet all tasks: 18 x 3 x 2 arms | 108 | $1.72 ($3.43 with 2x margin) | $10.80 at $0.10, must be split |
 
 For the fault study, `max_budget_usd = 0.01` per Haiku run is 7.6x the largest measured
@@ -105,6 +118,9 @@ Per run: 84,430 input tokens without caching (15,193 written + 69,237 read with 
 | claude-haiku-5-5 | $0.0099 | $0.0041 | $0.0497 |
 | claude-sonnet-5-5 | $0.1989 | $0.0818 | $0.9943 |
 ```
+
+(This output used 0.1x for Sonnet cache reads. With the corrected $0.10 per MTok, the
+current estimator prints $0.0749 for Sonnet with cache.)
 
 Notes:
 

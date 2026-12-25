@@ -11,12 +11,15 @@ import json
 from dataclasses import asdict, dataclass
 
 CHARS_PER_TOKEN = 4
-# USD per million tokens: (input, output). Cache read 0.1x input, 5-minute cache write 1.25x.
+# USD per million tokens: (input, output). 5-minute cache write 1.25x input.
 PRICES = {
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-sonnet-5-5": (2.00, 10.00),
 }
-CACHE_READ_X = 0.1
+# Cache-read price per million tokens differs by model: Haiku 5.5 $0.01 (0.1x input),
+# Sonnet 5.5 $0.10 (0.05x input). Checked 2026-12-25: repricing model_usage with these
+# reproduces total_cost_usd on all 45 held-out Sonnet traces (0.1x matches none).
+CACHE_READ_PRICES = {"claude-haiku-5-5": 0.01, "claude-sonnet-5-5": 0.10}
 CACHE_WRITE_X = 1.25
 
 
@@ -70,7 +73,7 @@ def run_cost(tokens: dict[str, int], model: str) -> dict[str, float]:
     no_cache = tokens["uncached_input_tokens"] * pin / 1e6 + out
     cached = (
         tokens["cache_write_tokens"] * pin * CACHE_WRITE_X
-        + tokens["cache_read_tokens"] * pin * CACHE_READ_X
+        + tokens["cache_read_tokens"] * CACHE_READ_PRICES[model]
     ) / 1e6 + out
     return {"no_cache_usd": round(no_cache, 6), "with_cache_usd": round(cached, 6)}
 
