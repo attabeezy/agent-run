@@ -99,8 +99,10 @@ helped on the same tasks.
   - Baseline passed 15 of 15, G1 13 of 15 and revised 15 of 15.
   - The gain was on t06, with no regressions. Both G1 failures answered "not found" for an
     exception class missing from the stale file, and D9 correctly left them unflagged.
-  - Unplanted: Sonnet passed an `end_line` argument that read_file does not have, on 4 of
-    15 baseline runs and 9 of 15 G1 runs. D5 caught every case. The revised arm had none.
+  - Unplanted: Sonnet passed arguments that read_file does not have. D5 fired on 4 of 15
+    baseline runs and 9 of 15 G1 runs, and caught every case. In 12 of them the argument was
+    `end_line` (4 baseline, 8 G1); the ninth G1 run passed `"r": "x"`. The revised arm had
+    none (`results/derived-facts/`).
 - **Model reviewer, live.** It ran on 34 flagged spans, and the builder agent (not a human)
   checked each verdict.
   - With tool descriptions only, its stated cause was correct on 14. It misread F5's
