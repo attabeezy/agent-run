@@ -140,3 +140,19 @@ def test_write_grade_appends_last_line(tmp_path):
     write_grade(summary.path, task_id="t01", passed=False, grader="exact", detail="expected 2")
     last = json.loads(summary.path.read_text().splitlines()[-1])
     assert last["type"] == "grade" and last["passed"] is False and last["seq"] == 11
+
+
+def test_redacts_dash_encoded_project_dirs_and_pytest_temp_dirs():
+    from doctor.record import redact_text
+
+    home = "/home/alice"
+    text = (
+        "saved to /home/alice/.claude/projects/-home-alice-Projects-x/1.txt; "
+        "other -home-bob-Projects-y and /Users/carol/z and /tmp/pytest-of-alice/pytest-3"
+    )
+    out = redact_text(text, home)
+    for name in ("alice", "bob", "carol"):
+        assert name not in out
+    assert "-[REDACTED:home]-Projects-x/1.txt" in out
+    assert "pytest-of-[REDACTED:user]/pytest-3" in out
+    assert redact_text(out, home) == out  # idempotent

@@ -60,12 +60,28 @@ def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+# User names also appear outside the literal home path: Claude Code's dash-encoded project
+# folders (~/.claude/projects/-home-<user>-Projects-...) and pytest's temp dirs
+# (/tmp/pytest-of-<user>/). The generic patterns catch other users' paths too; a dash-encoded
+# user name that itself contains dashes is only fully covered by the exact `home` match.
+_USER_PATHS: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"/(?:home|Users)/[^/\s\"'\\]+"), "[REDACTED:home]"),
+    (re.compile(r"(?<![A-Za-z0-9])-(?:home|Users)-[A-Za-z0-9._]+"), "-[REDACTED:home]"),
+    (re.compile(r"pytest-of-[A-Za-z0-9._-]+"), "pytest-of-[REDACTED:user]"),
+]
+
+
 def redact_text(text: str, home: str | None = None) -> str:
-    """Replace secrets, emails and the home path prefix with [REDACTED:<kind>]."""
+    """Replace secrets, emails, home paths and user names in paths with [REDACTED:<kind>]."""
     for kind, pattern in _REDACTIONS:
         text = pattern.sub(f"[REDACTED:{kind}]", text)
     if home and len(home) > 1:
         text = text.replace(home, "[REDACTED:home]")
+        dashed = home.replace("/", "-")
+        if len(dashed) > 1:
+            text = text.replace(dashed, "-[REDACTED:home]")
+    for pattern, repl in _USER_PATHS:
+        text = pattern.sub(repl, text)
     return text
 
 

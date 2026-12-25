@@ -140,6 +140,14 @@ helped on the same tasks.
    so the cause is unknown. The gate is now
    deterministic and keeps its log on failure (`scripts/clean_clone_check.sh`): locked
    install, its own pytest basetemp, no pytest cache, `src` on the path.
+8. **The redactor missed user names outside the literal home path.** Claude Code's
+   persisted-output notices name a dash-encoded project folder
+   (`~/.claude/projects/-home-<user>-Projects-...`), which the home-path replacement did not
+   match. It leaked into 6 committed v1 F2 traces. The release check found it. The redactor
+   now also covers the dash-encoded form, other `/home/<user>` and `/Users/<user>` paths, and
+   `pytest-of-<user>`. A test fails on the old code. The 6 files were re-redacted in place by
+   `scripts/reredact_traces.py`. Only the matched substring changed. Detector findings on
+   those files are identical. Git history still contains the old text.
 
 ## Where it is weak
 
