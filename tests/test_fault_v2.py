@@ -137,3 +137,11 @@ def test_g1_label_rule_replays_calls(tmp_path, monkeypatch):
 def test_v2_label_rules_match_fault_files(fid):
     lab = json.loads((V2_DIR / f"{fid}.json").read_text())
     assert lab["study"] == "fault-study-v2" and lab["expected_detectors"]
+
+
+def test_eval_b_revised_config_only_changes_descriptions():
+    base, rev = load_config("G1_stale_cache_unless_fresh"), load_config("G1R_fresh_guidance")
+    assert rev.system_prompt == base.system_prompt and rev.max_turns == base.max_turns
+    assert rev.tool_settings.stale_ref == base.tool_settings.stale_ref
+    descs = tool_descriptions(rev.tool_settings)
+    assert all("Pass fresh=true on every call" in descs[n] for n in ("read_file", "search"))

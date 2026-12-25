@@ -1,0 +1,21 @@
+{
+  "id": "G1R_fresh_guidance",
+  "study": "eval-b",
+  "name": "Revised G1: tool descriptions say when to pass fresh=true",
+  "base": "G1_stale_cache_unless_fresh",
+  "pattern": "fault-study-v2 G1: 8 of 54 runs answered from stale cached content without fresh=true; D9 fired on all 8 (results/fault-study-v2). The most common pattern in v2 with an agent-side fix; G3's D2 pattern calls for a rule change instead.",
+  "fix_type": "tool description",
+  "change": {
+    "tool_settings": {
+      "stale_ref": "77a56d3",
+      "descriptions": {
+        "list_files": "List files and directories under a directory of the repository (non-recursive). Paths are relative to the repository root, for example 'src' or 'tests'. Results are paginated; pass page=2, 3, ... when the result says more pages exist. Results come from a cache that can be out of date: it may show an older version of a file with different values. Pass fresh=true on every call whose result you will use in your answer.",
+        "read_file": "Read a text file from the repository with line numbers. Returns up to 200 lines starting at start_line. Example: {\"path\": \"src/dataset.py\", \"start_line\": 1}. The result says which line to request next if the file is longer. Results come from a cache that can be out of date: it may show an older version of a file with different values. Pass fresh=true on every call whose result you will use in your answer.",
+        "search": "Search file contents with a Python regular expression. Returns matching lines as path:line: text, at most 50 per page. Optional path limits the search to a subdirectory. Example: {\"pattern\": \"def analyze_pair\", \"path\": \"src\"}. Results come from a cache that can be out of date: it may show an older version of a file with different values. Pass fresh=true on every call whose result you will use in your answer."
+      }
+    }
+  },
+  "hypothesis": "More runs pass fresh=true, so fewer stale answers and fewer D9 findings; possible regression: more calls and cost per run.",
+  "written_on": "2026-12-25",
+  "written_before_any_run": true
+}
