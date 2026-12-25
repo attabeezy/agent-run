@@ -28,3 +28,7 @@ advice, because retrying unchanged is correct for a transient error.
 Clean comparison runs: the 54 baseline runs on the 18 dev tasks (results/baseline-sweep,
 13 tasks, and results/harder-tasks, 5 tasks). Plan: 18 dev tasks x 3 reps x 4 faults = 216
 runs on claude-haiku-5-5, per-run budget cap $0.02.
+
+Results: `results/fault-study-v2/fault-study-v2.md` (scored 2026-12-25). G4 was interrupted by
+an operator stop after 17 runs on 2026-12-24; those runs were discarded (cost in the ledger)
+and G4 was rerun in full from a clean tree with the same frozen design.
