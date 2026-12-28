@@ -20,8 +20,8 @@ def test_samples_exist():
 def test_sample_is_redacted(path):
     text = path.read_text()
     for line in map(json.loads, text.splitlines()):
-        assert redact(line, str(Path.home())) == line
-    assert str(Path.home()) not in text
+        assert redact(line, "/home/ci-nobody") == line
+    assert "/home/ci-nobody" not in text
     assert "sk-ant-" not in text
 
 
